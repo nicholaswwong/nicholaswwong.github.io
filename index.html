@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nick Wong — Operations Tools</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--muted:#5b6472;--line:#e3e7ee;--accent:#0f766e;--accent-soft:#e6f4f1}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:56px 24px 72px}
+  header{margin-bottom:36px}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+  h1{font-size:40px;line-height:1.12;letter-spacing:-.02em}
+  .sub{margin-top:12px;font-size:18px;color:var(--muted);max-width:680px}
+  .note{margin-top:20px;display:inline-block;background:var(--accent-soft);color:#0b4f4a;border:1px solid #c8e6e0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s,transform .15s}
+  .card:hover{box-shadow:0 10px 30px rgba(20,24,31,.08);transform:translateY(-2px)}
+  .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .card h2{font-size:21px;letter-spacing:-.01em}
+  .card p{color:var(--muted);font-size:15px;flex:1}
+  .links{display:flex;gap:10px;margin-top:6px}
+  .btn{display:inline-block;padding:9px 16px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#0b5f59}
+  .btn.ghost{border:1px solid var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:#c4ccd8}
+  footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  footer a{color:var(--accent);font-weight:600;text-decoration:none}
+  @media(max-width:560px){h1{font-size:32px}.wrap{padding:40px 18px 56px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Portfolio</div>
+    <h1>Nick Wong — Operations Tools</h1>
+    <p class="sub">Shipping &amp; logistics automation tools I designed and built — exception tracking, packing slips, shipment visibility, duty calculation, and RF-scan inventory.</p>
+    <span class="note">Live demos · sample data only</span>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="tag">Exceptions</div>
+      <h2>Shipping Exceptions Dashboard</h2>
+      <p>Case queue for carrier issues — clearance delays, address problems, no-movement — with statuses, follow-up dates, and dry-ice flags.</p>
+      <div class="links">
+        <a class="btn primary" href="https://nicholaswwong.github.io/exceptions-dashboard/">Live demo</a>
+        <a class="btn ghost" href="https://github.com/nicholaswwong/exceptions-dashboard">GitHub</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tag">Documents</div>
+      <h2>Packing Slip Generator</h2>
+      <p>Generates clean, print-ready packing slips from order details in seconds — no manual formatting.</p>
+      <div class="links">
+        <a class="btn primary" href="https://nicholaswwong.github.io/packing-slip-generator/">Live demo</a>
+        <a class="btn ghost" href="https://github.com/nicholaswwong/packing-slip-generator">GitHub</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tag">Visibility</div>
+      <h2>Shipment Dashboard</h2>
+      <p>One view of outbound shipments: status, carrier, tracking, temperature requirement, and ETA — exceptions surfaced first.</p>
+      <div class="links">
+        <a class="btn primary" href="https://nicholaswwong.github.io/shipment-dashboard/">Live demo</a>
+        <a class="btn ghost" href="https://github.com/nicholaswwong/shipment-dashboard">GitHub</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tag">Trade</div>
+      <h2>HTS Duty Calculator</h2>
+      <p>Estimates import duty from HTS code, value, and origin — quick landed-cost checks for international shipments.</p>
+      <div class="links">
+        <a class="btn primary" href="https://nicholaswwong.github.io/hts-duty-calculator/">Live demo</a>
+        <a class="btn ghost" href="https://github.com/nicholaswwong/hts-duty-calculator">GitHub</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tag">Inventory</div>
+      <h2>RF-Scan Inventory Tracker</h2>
+      <p>Scan-driven inventory tracking with location, quantity, and temperature-band visibility for warehouse operations.</p>
+      <div class="links">
+        <a class="btn primary" href="https://nicholaswwong.github.io/rf-scan-inventory-tracker/">Live demo</a>
+        <a class="btn ghost" href="https://github.com/nicholaswwong/rf-scan-inventory-tracker">GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built by Nick Wong · Shipping &amp; logistics operations · <a href="https://github.com/nicholaswwong">github.com/nicholaswwong</a><br>
+    All demos run on sample data.
+  </footer>
+</div>
+</body>
+</html>
