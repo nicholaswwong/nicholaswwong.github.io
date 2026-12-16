@@ -238,7 +238,7 @@
   </div>
 
   <div class="card">
-    <details class="settings">
+    <details class="settings" id="settingsDetails">
       <summary>Settings</summary>
       <div class="grid">
         <div class="field"><label for="setCc">Always CC</label><input id="setCc" spellcheck="false" placeholder="shipping@example.com"></div>
@@ -254,6 +254,10 @@
     </details>
   </div>
 </div>
+<script>
+  // Restore Settings expanded/collapsed state before first paint, like the real tool.
+  try{ if (localStorage.getItem("io-settings-open") === "true") document.getElementById("settingsDetails").open = true; } catch {}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
   const ECP = ""; // demo: internal document service removed
@@ -290,6 +294,10 @@
   for (const [id, k] of Object.entries(setMap)) $(id).addEventListener("input", () => { set[k] = $(id).value; store.set("io-settings", set); });
   $("resetSet").onclick = () => { set = Object.assign({}, DEFAULTS); store.set("io-settings", set); loadSettings(); };
   loadSettings();
+  // Persist Settings expanded/collapsed across reloads.
+  const settingsDetails = $("settingsDetails");
+  settingsDetails.open = store.get("io-settings-open", false) === true;
+  settingsDetails.addEventListener("toggle", () => store.set("io-settings-open", settingsDetails.open));
   const emails = store.get("io-emails", {});   // contact name -> email you used
 
   // ---- PDF reading (packing slip via the Tampermonkey script) ----
