@@ -255,8 +255,14 @@
   </div>
 </div>
 <script>
-  // Restore Settings expanded/collapsed state before first paint, like the real tool.
-  try{ if (localStorage.getItem("io-settings-open") === "true") document.getElementById("settingsDetails").open = true; } catch {}
+  // Restore Settings state before first paint. Inside the hub iframe the hub owns
+  // persistence (its localStorage) and passes state via ?settings= + postMessage,
+  // since iframe-local storage may be partitioned/cleared. Standalone: localStorage.
+  try{
+    const q = new URLSearchParams(location.search).get("settings");
+    const open = q !== null ? q === "1" : localStorage.getItem("io-settings-open") === "true";
+    document.getElementById("settingsDetails").open = open;
+  } catch {}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -294,10 +300,33 @@
   for (const [id, k] of Object.entries(setMap)) $(id).addEventListener("input", () => { set[k] = $(id).value; store.set("io-settings", set); });
   $("resetSet").onclick = () => { set = Object.assign({}, DEFAULTS); store.set("io-settings", set); loadSettings(); };
   loadSettings();
-  // Persist Settings expanded/collapsed across reloads.
+  // Persist Settings expanded/collapsed across reloads. Standalone: localStorage.
+  // In the hub iframe: report every toggle to the parent, which stores it in the
+  // hub's localStorage and pushes it back on load / to sibling frames.
   const settingsDetails = $("settingsDetails");
-  settingsDetails.open = store.get("io-settings-open", false) === true;
-  settingsDetails.addEventListener("toggle", () => store.set("io-settings-open", settingsDetails.open));
+  const framed = window.parent !== window;
+  let applyingHubState = false;
+  function applySettingsOpen(open){
+    applyingHubState = true;
+    settingsDetails.open = open === true;
+    store.set("io-settings-open", settingsDetails.open);
+    requestAnimationFrame(() => { applyingHubState = false; });
+  }
+  const settingsParam = new URLSearchParams(location.search).get("settings");
+  if (settingsParam !== null) applySettingsOpen(settingsParam === "1");
+  else settingsDetails.open = store.get("io-settings-open", false) === true;
+  settingsDetails.addEventListener("toggle", () => {
+    store.set("io-settings-open", settingsDetails.open);
+    if (framed && !applyingHubState)
+      window.parent.postMessage({ type: "pickup-settings-open", open: settingsDetails.open }, location.origin);
+  });
+  if (framed){
+    window.addEventListener("message", e => {
+      if (e.source !== window.parent || e.origin !== location.origin) return;
+      if (e.data && e.data.type === "pickup-settings-state") applySettingsOpen(e.data.open);
+    });
+    window.parent.postMessage({ type: "pickup-settings-request" }, location.origin);
+  }
   const emails = store.get("io-emails", {});   // contact name -> email you used
 
   // ---- PDF reading (packing slip via the Tampermonkey script) ----

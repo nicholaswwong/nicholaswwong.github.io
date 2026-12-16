@@ -410,10 +410,32 @@
   ].filter(t => t.url);
 
   // Address for a tool's frame: tools on other sites get the hub's theme and embed mode in the URL.
-  function frameUrl(t){
-    if (!t.themeByUrl) return t.url;
-    return t.url + (t.url.includes("?") ? "&" : "?") + "embed=1&theme=" + theme;
+  // Pickup Settings expanded state lives in the HUB's localStorage (iframe-local
+  // storage can be partitioned), passed to the frame via URL + postMessage.
+  function pickupSettingsOpen(){
+    try{ return localStorage.getItem("io-settings-open") === "true"; }catch(e){ return false; }
   }
+  function frameUrl(t){
+    let url = t.url;
+    if (t.id === "pickup") url += (url.includes("?") ? "&" : "?") + "embed=1&settings=" + (pickupSettingsOpen() ? "1" : "0");
+    if (!t.themeByUrl) return url;
+    return url + (url.includes("?") ? "&" : "?") + "embed=1&theme=" + theme;
+  }
+  function sendPickupState(frame){
+    try{ frame.contentWindow.postMessage({ type: "pickup-settings-state", open: pickupSettingsOpen() }, location.origin); }catch(e){}
+  }
+  window.addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.type === "pickup-settings-open"){
+      try{ localStorage.setItem("io-settings-open", e.data.open === true ? "true" : "false"); }catch(err){}
+      // Keep preview + tool frames in sync.
+      [...Object.values(toolFrames), ...previewFrames]
+        .filter(f => f.dataset.id === "pickup" && f.contentWindow !== e.source)
+        .forEach(sendPickupState);
+    } else if (e.data.type === "pickup-settings-request"){
+      try{ e.source.postMessage({ type: "pickup-settings-state", open: pickupSettingsOpen() }, location.origin); }catch(err){}
+    }
+  });
 
   const tabs = document.getElementById("tabs");
   const homeBtn = document.getElementById("homeBtn");
@@ -637,7 +659,7 @@
     const f = a.querySelector("iframe");
     f.dataset.id = t.id;
     f.src = f.dataset.loaded = frameUrl(t);
-    f.addEventListener("load", () => { hideToolChrome(f, t.id); if (t.id === "packing") customizePacking(f); applyThemeTo(f); });
+    f.addEventListener("load", () => { hideToolChrome(f, t.id); if (t.id === "packing") customizePacking(f); if (t.id === "pickup") sendPickupState(f); applyThemeTo(f); });
     previewFrames.push(f);
     wrap.appendChild(a);
     tiles.appendChild(wrap);
@@ -721,7 +743,7 @@
       f.title = tool.name;
       f.dataset.id = tool.id;
       f.setAttribute("allow", "clipboard-read; clipboard-write");
-      f.addEventListener("load", () => { hideToolChrome(f, tool.id); if (tool.id === "packing") customizePacking(f); applyThemeTo(f); });
+      f.addEventListener("load", () => { hideToolChrome(f, tool.id); if (tool.id === "packing") customizePacking(f); if (tool.id === "pickup") sendPickupState(f); applyThemeTo(f); });
       frames.appendChild(f);
       toolFrames[tool.id] = f;
     }
