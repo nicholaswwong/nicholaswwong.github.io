@@ -1,101 +1,736 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nick Wong — Operations Tools</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--muted:#5b6472;--line:#e3e7ee;--accent:#0f766e;--accent-soft:#e6f4f1}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-  .wrap{max-width:980px;margin:0 auto;padding:56px 24px 72px}
-  header{margin-bottom:36px}
-  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
-  h1{font-size:40px;line-height:1.12;letter-spacing:-.02em}
-  .sub{margin-top:12px;font-size:18px;color:var(--muted);max-width:680px}
-  .note{margin-top:20px;display:inline-block;background:var(--accent-soft);color:#0b4f4a;border:1px solid #c8e6e0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s,transform .15s}
-  .card:hover{box-shadow:0 10px 30px rgba(20,24,31,.08);transform:translateY(-2px)}
-  .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-  .card h2{font-size:21px;letter-spacing:-.01em}
-  .card p{color:var(--muted);font-size:15px;flex:1}
-  .links{display:flex;gap:10px;margin-top:6px}
-  .btn{display:inline-block;padding:9px 16px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none}
-  .btn.primary{background:var(--accent);color:#fff}
-  .btn.primary:hover{background:#0b5f59}
-  .btn.ghost{border:1px solid var(--line);color:var(--ink)}
-  .btn.ghost:hover{border-color:#c4ccd8}
-  footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-  footer a{color:var(--accent);font-weight:600;text-decoration:none}
-  @media(max-width:560px){h1{font-size:32px}.wrap{padding:40px 18px 56px}}
+  :root{
+    --ink:#232e35;
+    --ink-soft:#5b6b7a;
+    --ink-faint:#8b98a3;
+    --line:#e2e5e2;
+    --line-soft:#ecefec;
+    --bg:#f4f5f4;
+    --panel:#ffffff;
+    --accent:#04a973;
+    --accent-strong:#19805e;
+    --accent-soft:#e1f9f1;
+    --accent-grad-a:#19805e;
+    --accent-grad-b:#2ad39b;
+    --glass:rgba(244,245,244,0.55);
+    --glass-edge:rgba(255,255,255,0.7);
+    --shadow:0 18px 40px -18px rgba(35,46,53,0.35);
+    --transition: background .18s ease, border-color .18s ease, color .18s ease;
+    color-scheme: light;
+  }
+  [data-theme="dark"]{
+    --ink:#e0e5eb;
+    --ink-soft:#98a8b3;
+    --ink-faint:#6d7d88;
+    --line:#354652;
+    --line-soft:#2a3841;
+    --bg:#0f0f10;
+    --panel:#1a232a;
+    --accent:#2ad39b;
+    --accent-strong:#2ad39b;
+    --accent-soft:#15332a;
+    --accent-grad-a:#144348;
+    --accent-grad-b:#2ad39b;
+    --glass:rgba(15,15,16,0.55);
+    --glass-edge:rgba(255,255,255,0.08);
+    --shadow:0 18px 40px -18px rgba(0,0,0,0.8);
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  html{background:var(--bg);}
+  body{
+    font-family:-apple-system, "Segoe UI", system-ui, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    padding-top:env(safe-area-inset-top, 0px);
+    transition:var(--transition);
+  }
+
+  /* ---------- Shared header ---------- */
+  .topbar{
+    height:4px; width:100%; flex-shrink:0;
+    background:linear-gradient(90deg, var(--accent-grad-a), var(--accent-grad-b));
+  }
+  .hub{flex-shrink:0;border-bottom:1px solid var(--line);padding:0 20px;}
+  /* Left corner: Home · Center: tool tabs · Right corner: brand + toggle */
+  .hub-inner{
+    padding:12px 0;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:16px;
+  }
+  .left{justify-self:start;}
+  .right{justify-self:end;display:flex;align-items:center;gap:12px;}
+
+  .left{display:flex;align-items:center;gap:10px;}
+  .home-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:36px;height:36px;padding:0;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    color:var(--ink-soft);text-decoration:none;
+    font-size:14px;font-weight:600;white-space:nowrap;
+    transition:var(--transition);
+  }
+  .home-btn svg{width:18px;height:18px;}
+  .home-btn:hover{color:var(--ink);background:var(--line-soft);}
+  .home-btn[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong);border-color:transparent;}
+
+  /* Tool tabs: all in one row, each group's name centered above its three tabs */
+  nav{
+    display:grid; grid-template-columns:repeat(6, auto); align-items:center; gap:0 4px; padding:4px;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    max-width:100%;
+  }
+  nav::-webkit-scrollbar{display:none;}
+  nav a{
+    padding:7px 14px; border-radius:7px; text-align:center;
+    color:var(--ink-soft); text-decoration:none;
+    font-size:14px; font-weight:600; white-space:nowrap;
+    transition:var(--transition);
+  }
+  nav a:hover{color:var(--ink);background:var(--line-soft);}
+  .tab-group{
+    grid-row:1; padding:3px 0 2px;
+    font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--ink-faint, var(--ink-soft)); white-space:nowrap; text-align:center;
+  }
+  .tab-group:nth-of-type(1){grid-column:1 / 4;}
+  .tab-group:nth-of-type(2){grid-column:4 / 7;}
+  nav a{grid-row:2;}
+  /* thin divider between the two groups */
+  nav a:nth-of-type(4){margin-left:9px;position:relative;overflow:visible;}
+  nav a:nth-of-type(4)::before{content:"";position:absolute;left:-7px;top:-20px;bottom:4px;border-left:1px solid var(--line);}
+  .tab-group:nth-of-type(2){margin-left:9px;}
+  nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong);}
+
+  .newtab{font-size:12px;font-weight:600;color:var(--ink-soft);text-decoration:none;white-space:nowrap;}
+  /* Label requests: an inbox button you check, separate from the tool tabs */
+  .inbox-btn{
+    display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    color:var(--ink-soft);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;
+    transition:var(--transition);
+  }
+  .inbox-btn svg{width:17px;height:17px;}
+  .inbox-btn:hover{color:var(--ink);background:var(--line-soft);}
+  .inbox-btn[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong);border-color:transparent;}
+  .inbox-count[hidden]{display:none;}
+  .inbox-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent-strong);font-variant-numeric:tabular-nums;}
+  .inbox-btn.alert{border-color:#e3a5a0;color:#b3312c;background:#fbeceb;}
+  .inbox-btn.alert .inbox-count{background:#b3312c;color:#fff;}
+  :root[data-theme="dark"] .inbox-btn.alert{border-color:#7a3a36;color:#f0a39e;background:#3a2220;}
+  :root[data-theme="dark"] .inbox-btn.alert .inbox-count{background:#e8807b;color:#1a1a1a;}
+  .newtab:hover{color:var(--accent-strong);}
+  .newtab[hidden]{display:none;}
+
+  .brand{display:flex;align-items:center;gap:7px;text-decoration:none;}
+  .brand-word{font-weight:700;font-size:11px;letter-spacing:.32em;color:var(--ink);white-space:nowrap;}
+  .brand-dot{color:var(--accent);font-weight:700;font-size:11px;}
+  .brand-sub{font-weight:700;font-size:11px;letter-spacing:.28em;color:var(--accent);white-space:nowrap;}
+
+  .theme-toggle{
+    width:46px;height:24px;border-radius:999px;
+    border:1px solid var(--line);background:var(--line-soft);
+    cursor:pointer;padding:2px;
+    display:flex;align-items:center;justify-content:flex-start;
+    transition:var(--transition);
+  }
+  .theme-toggle.on{justify-content:flex-end;}
+  .theme-toggle .knob{
+    width:18px;height:18px;border-radius:50%;
+    background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;flex-shrink:0;
+  }
+  nav a:focus-visible,.home-btn:focus-visible,.newtab:focus-visible,.theme-toggle:focus-visible,.tile:focus-visible{
+    outline:2px solid var(--accent);outline-offset:3px;
+  }
+
+  /* ---------- Home ---------- */
+  main{flex:1;position:relative;}
+  #home{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;}
+  #home[hidden]{display:none;}
+
+  /* Hero stays pinned while the content sheet scrolls up over it */
+  .hero{
+    --p:0;
+    position:sticky;top:0;z-index:0;
+    height:min(64vh, 560px);min-height:300px;
+    display:flex;align-items:center;
+    padding:0 20px;overflow:hidden;
+    background:
+      radial-gradient(60% 80% at 85% 20%, color-mix(in srgb, var(--accent-grad-b) 22%, transparent), transparent 70%),
+      radial-gradient(50% 70% at 10% 90%, color-mix(in srgb, var(--accent-grad-a) 18%, transparent), transparent 70%),
+      var(--accent-soft);
+  }
+  .hero-inner{
+    max-width:1080px;margin:0 auto;width:100%;
+    transform:translateY(calc(var(--p) * -60px)) scale(calc(1 - var(--p) * .06));
+    opacity:calc(1 - var(--p) * 1.1);
+    transform-origin:left center;
+    will-change:transform, opacity;
+  }
+  .eyebrow{
+    display:inline-block;margin-bottom:14px;
+    font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--accent-strong);
+  }
+  .hero h1{
+    font-size:clamp(36px, 6.2vw, 68px);font-weight:800;line-height:1.02;
+    letter-spacing:-.02em;margin:0 0 14px;
+  }
+  .hero p{margin:0;max-width:520px;color:var(--ink-soft);font-size:16px;line-height:1.5;}
+  .scroll-hint{
+    margin-top:28px;display:inline-flex;align-items:center;gap:8px;
+    background:none;border:0;padding:0;cursor:pointer;
+    font:inherit;font-size:13px;font-weight:600;color:var(--ink-soft);
+  }
+  .scroll-hint:hover{color:var(--accent-strong);}
+  .scroll-hint .arrow{display:inline-block;animation:bob 1.8s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+  .sheet{
+    position:relative;z-index:2;
+    background:var(--bg);
+    border-top:1px solid var(--line);
+    border-radius:26px 26px 0 0;
+    box-shadow:0 -18px 40px -30px rgba(0,0,0,.28);
+    min-height:calc(100% - 60px);
+    padding:40px 20px 80px;
+  }
+  .home-wrap{max-width:1080px;margin:0 auto;}
+  .section-label{
+    margin:0 0 20px;font-size:12px;font-weight:700;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink-faint);
+  }
+
+  /* Pop-in as things scroll into view */
+  .reveal{
+    opacity:0;transform:translateY(56px) scale(.97);
+    transition:opacity .7s ease, transform .8s cubic-bezier(.16,.84,.24,1);
+    transition-delay:var(--d, 0ms);
+  }
+  .reveal.in{opacity:1;transform:none;}
+
+  .tiles{display:grid;grid-template-columns:repeat(3, 1fr);gap:22px;}
+  .tile{
+    position:relative; display:block;
+    text-decoration:none; color:var(--ink);
+    background:var(--panel);
+    border:1px solid var(--line); border-radius:14px;
+    overflow:hidden;
+    transform:translateZ(0) scale(1);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, border-color .2s ease;
+  }
+  .tile:hover,.tile:focus-visible{
+    transform:scale(1.04);
+    box-shadow:var(--shadow);
+    border-color:var(--accent);
+    z-index:1;
+  }
+
+  /* Live, scaled-down snapshot of the tool */
+  .preview{position:relative;aspect-ratio:4 / 3;overflow:hidden;background:var(--bg);}
+  .preview iframe{
+    position:absolute;top:0;left:0;
+    width:1280px;height:960px;border:0;
+    transform-origin:0 0;
+    transform:scale(var(--s, .27));
+    pointer-events:none;
+    filter:saturate(.35);
+    transition:filter .3s ease;
+  }
+  .tile:hover .preview iframe,.tile:focus-visible .preview iframe{filter:none;}
+
+  /* Frosted glass over the snapshot */
+  .glass{
+    position:absolute;inset:0;
+    background:var(--glass);
+    backdrop-filter:blur(7px) saturate(.8);
+    -webkit-backdrop-filter:blur(7px) saturate(.8);
+    box-shadow:inset 0 1px 0 var(--glass-edge);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease, opacity .3s ease;
+  }
+  .glass span{
+    font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-soft);
+    transition:opacity .2s ease;
+  }
+  .tile:hover .glass,.tile:focus-visible .glass{
+    background:transparent;
+    backdrop-filter:blur(0) saturate(1);
+    -webkit-backdrop-filter:blur(0) saturate(1);
+  }
+  .tile:hover .glass span,.tile:focus-visible .glass span{opacity:0;}
+
+  .tile-body{
+    padding:14px 16px 16px;
+    border-top:1px solid var(--line);
+    transition:background .28s ease;
+  }
+  .tile-body h2{
+    margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--ink-soft);transition:color .2s ease;
+  }
+  .tile-body p{margin:0;font-size:13px;line-height:1.45;color:var(--ink-soft);}
+  .tile-body .go{
+    display:inline-block;margin-top:10px;font-size:13px;font-weight:600;
+    color:var(--ink-faint);transition:color .2s ease, transform .2s ease;
+  }
+  .tile:hover .tile-body,.tile:focus-visible .tile-body{background:var(--accent-soft);}
+  .tile:hover .tile-body h2,.tile:focus-visible .tile-body h2{color:var(--accent-strong);}
+  .tile:hover .go,.tile:focus-visible .go{color:var(--accent-strong);transform:translateX(3px);}
+
+  /* ---------- Tool view ---------- */
+  .tool-frame{
+    position:absolute;inset:0;width:100%;height:100%;border:0;
+    display:none;background:var(--bg);
+  }
+  .tool-frame.active{display:block;}
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+    .hero-inner{transform:none !important;opacity:1 !important;}
+    .scroll-hint .arrow{animation:none;}
+    .tile,.tile *{transition:none !important;}
+    .tile:hover,.tile:focus-visible{transform:none;}
+  }
+  @media (max-width:900px){
+    .tiles{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:760px){
+    /* Home + brand share the top row, tool tabs drop below */
+    .hub-inner{grid-template-columns:auto 1fr;}
+    .center{grid-column:1 / -1;grid-row:2;justify-self:center;max-width:100%;}
+    .newtab{display:none;}
+    .inbox-btn span:not(.inbox-count){display:none;}
+    .tab-group{display:none;}
+    nav{grid-template-columns:repeat(3, auto);}
+    nav a{grid-row:auto;}
+    nav a:nth-of-type(4){margin-left:0;}
+    nav a:nth-of-type(4)::before{display:none;}
+  }
+  @media (max-width:640px){
+    .tiles{grid-template-columns:1fr;}
+    .hero{height:52vh;}
+    .sheet{border-radius:20px 20px 0 0;padding-top:28px;}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Portfolio</div>
-    <h1>Nick Wong — Operations Tools</h1>
-    <p class="sub">Shipping &amp; logistics automation tools I designed and built — exception tracking, packing slips, shipment visibility, duty calculation, and RF-scan inventory.</p>
-    <span class="note">Live demos · sample data only</span>
-  </header>
-
-  <main class="grid">
-    <section class="card">
-      <div class="tag">Exceptions</div>
-      <h2>Shipping Exceptions Dashboard</h2>
-      <p>Case queue for carrier issues — clearance delays, address problems, no-movement — with statuses, follow-up dates, and dry-ice flags.</p>
-      <div class="links">
-        <a class="btn primary" href="https://nicholaswwong.github.io/exceptions-dashboard/">Live demo</a>
-        <a class="btn ghost" href="https://github.com/nicholaswwong/exceptions-dashboard">GitHub</a>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="tag">Documents</div>
-      <h2>Packing Slip Generator</h2>
-      <p>Generates clean, print-ready packing slips from order details in seconds — no manual formatting.</p>
-      <div class="links">
-        <a class="btn primary" href="https://nicholaswwong.github.io/packing-slip-generator/">Live demo</a>
-        <a class="btn ghost" href="https://github.com/nicholaswwong/packing-slip-generator">GitHub</a>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="tag">Visibility</div>
-      <h2>Shipment Dashboard</h2>
-      <p>One view of outbound shipments: status, carrier, tracking, temperature requirement, and ETA — exceptions surfaced first.</p>
-      <div class="links">
-        <a class="btn primary" href="https://nicholaswwong.github.io/shipment-dashboard/">Live demo</a>
-        <a class="btn ghost" href="https://github.com/nicholaswwong/shipment-dashboard">GitHub</a>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="tag">Trade</div>
-      <h2>HTS Duty Calculator</h2>
-      <p>Estimates import duty from HTS code, value, and origin — quick landed-cost checks for international shipments.</p>
-      <div class="links">
-        <a class="btn primary" href="https://nicholaswwong.github.io/hts-duty-calculator/">Live demo</a>
-        <a class="btn ghost" href="https://github.com/nicholaswwong/hts-duty-calculator">GitHub</a>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="tag">Inventory</div>
-      <h2>RF-Scan Inventory Tracker</h2>
-      <p>Scan-driven inventory tracking with location, quantity, and temperature-band visibility for warehouse operations.</p>
-      <div class="links">
-        <a class="btn primary" href="https://nicholaswwong.github.io/rf-scan-inventory-tracker/">Live demo</a>
-        <a class="btn ghost" href="https://github.com/nicholaswwong/rf-scan-inventory-tracker">GitHub</a>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    Built by Nick Wong · Shipping &amp; logistics operations · <a href="https://github.com/nicholaswwong">github.com/nicholaswwong</a><br>
-    All demos run on sample data.
-  </footer>
+<div class="topbar"></div>
+<div class="hub">
+  <div class="hub-inner">
+    <div class="left">
+      <a class="home-btn" id="homeBtn" href="#" aria-label="Home" title="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>
+        </svg>
+      </a>
+      <a class="inbox-btn" id="inboxBtn" href="#requests" hidden title="Shipping label requests">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13 6.5 5h11L20 13v6H4z"/></svg>
+        <span>Label requests</span><span class="inbox-count" id="inboxCount" hidden></span>
+      </a>
+    </div>
+    <nav class="center" id="tabs" aria-label="Tools"></nav>
+    <div class="right">
+      <a class="newtab" id="newtab" target="_blank" rel="noopener" hidden>Open in new tab ↗</a>
+      <a class="brand" href="#" aria-label="Nick Wong — Home">
+        <span class="brand-word">NICK WONG</span>
+        <span class="brand-dot">·</span>
+        <span class="brand-sub">OPERATIONS</span>
+      </a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light or dark mode">
+        <span class="knob" id="themeIcon">☀</span>
+      </button>
+    </div>
+  </div>
 </div>
+
+<main id="frames">
+  <section id="home">
+    <header class="hero" id="hero">
+      <div class="hero-inner">
+        <span class="eyebrow">Nick Wong · Shipping &amp; Logistics</span>
+        <h1>Operations<br>Tools</h1>
+        <p>Pick a tool to get started. Your work in each one stays put while you switch between them.</p>
+        <button class="scroll-hint" id="scrollHint" type="button">Browse tools <span class="arrow">↓</span></button>
+      </div>
+    </header>
+    <div class="sheet">
+      <div class="home-wrap">
+        <h2 class="section-label reveal">All tools</h2>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Label Requests web app URL (Apps Script: Deploy > Manage deployments > Web app URL).
+  // While it's blank, the Label Requests tool stays hidden.
+  const LABEL_REQUESTS_URL = ""; // demo: internal label-request app removed
+
+  // Add, rename or reorder tools here. "group" sets which labeled row of tabs a tool sits in.
+  // themeByUrl: the tool lives on another site, so the hub passes light/dark in its address instead.
+  const TOOLS = [
+    { id: "packing", name: "Packing Slips",  url: "./packing.html",
+      group: "Documents",
+      blurb: "Enter shipment details once, split items across boxes, and download a PDF slip for each box." },
+    { id: "hts",     name: "HTS Calculator", url: "./hts.html",
+      group: "Documents",
+      blurb: "Upload commercial invoices, match line items to HS codes, and get totals per code." },
+    { id: "docs",    name: "Scan & Print",   url: "./scan-and-print.html",
+      group: "Daily ops",
+      blurb: "Scan a packing slip QR to open its GTS invoice and packing slip in SAP." },
+    { id: "pickup",  name: "Internal Pick Up", url: "./internal-pickup.html",
+      group: "Daily ops",
+      blurb: "Scan an internal order to write its pick-up email: contact, storage and time filled in, ready in Gmail." },
+    { id: "requests", name: "Label Requests", url: LABEL_REQUESTS_URL, themeByUrl: true,
+      inbox: true,   // opened from the inbox button in the header, not a tab
+      blurb: "Live view of internal shipping label requests: what's open, needs attention and shipped." }
+  ].filter(t => t.url);
+
+  // Address for a tool's frame: tools on other sites get the hub's theme and embed mode in the URL.
+  function frameUrl(t){
+    if (!t.themeByUrl) return t.url;
+    return t.url + (t.url.includes("?") ? "&" : "?") + "embed=1&theme=" + theme;
+  }
+
+  const tabs = document.getElementById("tabs");
+  const homeBtn = document.getElementById("homeBtn");
+  const frames = document.getElementById("frames");
+  const home = document.getElementById("home");
+  const tiles = document.getElementById("tiles");
+  const newtab = document.getElementById("newtab");
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const toolFrames = {};
+  const previewFrames = [];
+  let theme = "light";
+
+  // ---------- Hide each tool's own header bits inside the hub ----------
+  // The hub's banner already has the green bar, wordmark and toggle, so the
+  // tools' copies are hidden here. Opened on their own links, the tools still show them.
+  const EMBED_CSS = [
+    "#themeToggle",                    // every tool's own light/dark toggle
+    "body > .topbar:empty",            // ADC (and restyled packing slip): green bar
+    ".brand:not(:has(h1))",            // ADC (and restyled packing slip): wordmark
+    ".brandbar", ".logo",              // current packing slip and Scan & Print: green bar and logo
+    ".top-stripe", ".brand-right"      // HTS Calculator: green bar, wordmark and toggle
+  ].join(",") + "{display:none !important;}";
+  // ---------- One type scale for every tool inside the hub ----------
+  // The tools were built separately, so titles, labels and buttons came out in different
+  // sizes. Inside the hub they all get the same sizes (the Packing Slips / Scan & Print scale).
+  const TYPE_CSS = `
+    body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif !important;}
+    h1{font-size:22px !important;font-weight:700 !important;letter-spacing:-0.1px !important;line-height:1.25 !important;}
+    h1 + p, h1 + .sub, .brand .sub, header .title p{font-size:14px !important;}
+    .card h2, .eyebrow, .section-label, details.settings summary{
+      font-size:13px !important;font-weight:700 !important;letter-spacing:.14em !important;text-transform:uppercase;}
+    .btn:not(.small):not(.iconbtn), .btn-primary, .btn-secondary, .btn-danger, .btn-submit, .addrow-btn{font-size:14px !important;font-weight:600 !important;}
+    label:not(:has(input[type=checkbox])):not(:has(input[type=radio])){font-size:12.5px !important;}
+    input[type=text]:not(#delivery), input[type=date], input[type=number], input:not([type]):not(#delivery),
+    textarea, select{font-size:14px !important;}
+    table input, table select{font-size:13px !important;}
+    th{font-size:11px !important;}
+  `;
+
+  // Line the page titles up at the same height in every tool (the other tools sit 32px down).
+  const SPACING_CSS = {
+    "adc-coo": `.wrap{padding-top:32px !important;}`,
+    "hts":     `.page{padding-top:32px !important;}`
+  };
+  const TITLE_GAP_CSS = `h1{margin-top:0 !important;margin-bottom:4px !important;}`;
+
+  // The current Packing Slips page has no dark mode of its own, so the hub supplies one.
+  // It only switches on when the hub sets data-theme="dark" on the tool's page.
+  const D = 'html[data-theme="dark"]';
+  const PACKING_DARK_CSS = `
+    ${D}{
+      --teal:#2ad39b; --teal-dark:#2ad39b; --ink:#e0e5eb; --ink-soft:#98a8b3;
+      --paper:#1a232a; --mist:#0f0f10; --line:#354652; --gray-head:#2a3841;
+      color-scheme:dark;
+    }
+    ${D} body{background:var(--mist);color:var(--ink);}
+    ${D} header .title p, ${D} label, ${D} .hint{color:var(--ink-soft);}
+    ${D} input[type=text], ${D} input[type=date], ${D} input[type=number],
+    ${D} textarea, ${D} select{background:#131b20;color:var(--ink);border-color:var(--line);}
+    ${D} ::placeholder{color:#6d7d88;}
+    ${D} .box-card{background:#151d23;}
+    ${D} table.items th{color:#c9d3da;}
+    ${D} table.items input{background:transparent;border-color:transparent;}
+    ${D} table.items input:focus{border-color:var(--teal);}
+    ${D} table.items td.drag-handle{color:#6d7d88;}
+    ${D} .btn{background:#1a232a;color:var(--ink);border-color:var(--line);}
+    ${D} .btn:hover{border-color:var(--teal);color:var(--teal);}
+    ${D} .btn.primary{background:#19805e;border-color:#19805e;color:#fff;}
+    ${D} .btn.primary:hover{background:#04a973;border-color:#04a973;color:#fff;}
+    ${D} .btn.danger, ${D} .rm-row, ${D} .box-card-head .rm-box{color:#f07a73;}
+    ${D} .btn.danger{border-color:#5a3433;}
+    ${D} .btn.danger:hover{background:#b3312c;border-color:#b3312c;color:#fff;}
+    ${D} .box-card.drag-target{box-shadow:0 0 0 2px rgba(42,211,155,.25);}
+  `;
+  function hideToolChrome(frame, toolId){
+    try{
+      const d = frame.contentWindow.document;
+      if (d && d.head && !d.getElementById("hub-embed-style")){
+        const st = d.createElement("style");
+        st.id = "hub-embed-style";
+        // Only add the dark theme to the current packing slip page (it has no
+        // #themeToggle). The restyled version brings its own dark mode.
+        const needsDark = toolId === "packing" && !d.getElementById("themeToggle");
+        st.textContent = EMBED_CSS + TYPE_CSS + TITLE_GAP_CSS + (SPACING_CSS[toolId] || "") + (needsDark ? PACKING_DARK_CSS : "");
+        d.head.appendChild(st);
+      }
+    }catch(e){}
+  }
+
+  // ---------- Hub-only tweaks to the Packing Slips tool ----------
+  // Applied only when the tool is opened inside this hub; its own link is untouched.
+  // Starts with no boxes (Clear All also resets to none) and uses a new contact example.
+  function customizePacking(frame){
+    try{
+      const w = frame.contentWindow, d = w.document;
+      if (!d || w.__hubPacking) return;
+      const container = d.getElementById("boxesContainer");
+      const addBtn = d.getElementById("addBoxBtn");
+      if (!container || typeof w.addBox !== "function" || typeof w.renumberBoxes !== "function") return;
+      w.__hubPacking = true;
+
+      const contact = d.getElementById("contact");
+      if (contact) contact.placeholder = "e.g. Alex Rivera";
+
+      // "No boxes yet" note above the box list
+      const note = d.createElement("p");
+      note.textContent = "No boxes yet. Add a box or use Import from PDF.";
+      note.style.cssText = "margin:0 0 14px;font-size:14px;color:var(--ink-soft, #5b6763);";
+      container.parentNode.insertBefore(note, container);
+
+      // Keep the note, button label and Total Boxes in sync
+      const origRenumber = w.renumberBoxes;
+      w.renumberBoxes = function(){
+        origRenumber.apply(this, arguments);
+        const n = container.querySelectorAll(".box-card").length;
+        note.style.display = n ? "none" : "";
+        if (addBtn) addBtn.textContent = n ? "+ Add Another Box" : "+ Add Box";
+      };
+
+      // Clear All normally adds one empty box back; skip that inside the hub
+      let clearing = false;
+      const origAddBox = w.addBox;
+      w.addBox = function(prefill){
+        if (clearing && !prefill){ clearing = false; w.renumberBoxes(); return; }
+        return origAddBox.apply(this, arguments);
+      };
+      d.addEventListener("click", e => { if (e.target.closest && e.target.closest("#clearAllBtn")) clearing = true; }, true);
+      d.addEventListener("click", () => { clearing = false; });
+
+      // Start empty, unless someone already put items in
+      const hasItems = [...container.querySelectorAll(".i-part, .i-desc, .i-qty")].some(el => el.value.trim());
+      if (!hasItems){ container.innerHTML = ""; w.boxCounter = 0; }
+      w.renumberBoxes();
+    }catch(e){}
+  }
+
+  // ---------- Theme (also flips every embedded tool that supports it) ----------
+  function applyThemeTo(frame){
+    const t = TOOLS.find(x => x.id === frame.dataset.id);
+    if (t && t.themeByUrl){
+      const want = frameUrl(t);
+      if (frame.dataset.loaded !== want){ frame.dataset.loaded = want; frame.src = want; } // reload in the new theme
+      return;
+    }
+    try{
+      const w = frame.contentWindow;
+      if (typeof w.setTheme === "function") w.setTheme(theme);
+      else if (w.document) w.document.documentElement.setAttribute("data-theme", theme);
+    }catch(e){}
+  }
+  function allFrames(){ return [...Object.values(toolFrames), ...previewFrames]; }
+  function setTheme(mode){
+    theme = mode === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    themeIcon.textContent = theme === "dark" ? "☾" : "☀";
+    themeToggle.classList.toggle("on", theme === "dark");
+    allFrames().forEach(applyThemeTo);
+  }
+  themeToggle.addEventListener("click", () => setTheme(theme === "dark" ? "light" : "dark"));
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  setTheme(prefersDark ? "dark" : "light");
+
+  // ---------- Tool tabs (center): one labeled row per group ----------
+  const TAB_TOOLS = TOOLS.filter(t => !t.inbox);
+  const groupNames = [...new Set(TAB_TOOLS.map(t => t.group || "Tools"))];
+  tabs.style.gridTemplateColumns = `repeat(${TAB_TOOLS.length}, auto)`;
+  let col = 1;
+  groupNames.forEach(g => {
+    const members = TAB_TOOLS.filter(t => (t.group || "Tools") === g);
+    const lab = document.createElement("span");
+    lab.className = "tab-group";
+    lab.textContent = g;
+    lab.style.gridColumn = `${col} / ${col + members.length}`;
+    tabs.appendChild(lab);
+    members.forEach(t => {
+      const a = document.createElement("a");
+      a.href = "#" + t.id;
+      a.textContent = t.name;
+      a.dataset.id = t.id;
+      tabs.appendChild(a);
+    });
+    col += members.length;
+  });
+
+  // ---------- Label requests inbox button (header) ----------
+  // Shows open requests and turns red when any need attention. The Label Requests app
+  // reports its numbers with postMessage({ type: "label-requests-summary", open, attention }).
+  const inboxBtn = document.getElementById("inboxBtn");
+  const inboxCount = document.getElementById("inboxCount");
+  const inboxTool = TOOLS.find(t => t.inbox);
+  if (inboxTool){
+    inboxBtn.hidden = false;
+    inboxBtn.href = "#" + inboxTool.id;
+    window.addEventListener("message", e => {
+      const m = e.data;
+      if (!m || m.type !== "label-requests-summary") return;
+      if (!/^https:\/\/([a-z0-9-]+\.)*(google\.com|googleusercontent\.com)$/.test(e.origin)) return;
+      const open = Number(m.open) || 0, attention = Number(m.attention) || 0;
+      inboxCount.hidden = false;   // 0 shows too, so you can tell it is connected
+      inboxCount.textContent = attention || open;
+      inboxBtn.classList.toggle("alert", attention > 0);
+      inboxBtn.title = `${open} open label request${open === 1 ? "" : "s"}` + (attention ? `, ${attention} need${attention === 1 ? "s" : ""} attention` : "");
+    });
+  }
+
+  // ---------- Home tiles with live previews ----------
+  TOOLS.forEach((t, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "reveal";
+    wrap.style.setProperty("--d", (i * 110) + "ms");
+    const a = document.createElement("a");
+    a.className = "tile";
+    a.href = "#" + t.id;
+    a.innerHTML = `
+      <div class="preview">
+        <iframe tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+        <div class="glass"><span>${t.name}</span></div>
+      </div>
+      <div class="tile-body">
+        <h2>${t.name}</h2>
+        <p>${t.blurb}</p>
+        <span class="go">Open →</span>
+      </div>`;
+    const f = a.querySelector("iframe");
+    f.dataset.id = t.id;
+    f.src = f.dataset.loaded = frameUrl(t);
+    f.addEventListener("load", () => { hideToolChrome(f, t.id); if (t.id === "packing") customizePacking(f); applyThemeTo(f); });
+    previewFrames.push(f);
+    wrap.appendChild(a);
+    tiles.appendChild(wrap);
+  });
+
+  // ---------- Scroll effects on the home screen ----------
+  const hero = document.getElementById("hero");
+  let ticking = false;
+  home.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const p = Math.min(1, home.scrollTop / (hero.offsetHeight * 0.9));
+      hero.style.setProperty("--p", p.toFixed(3));
+      ticking = false;
+    });
+  }, { passive: true });
+
+  document.getElementById("scrollHint").addEventListener("click", () => {
+    home.scrollTo({ top: hero.offsetHeight - 40, behavior: "smooth" });
+  });
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { root: home, threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // Scale each 1280px-wide preview to fit its tile.
+  const ro = new ResizeObserver(entries => {
+    entries.forEach(e => e.target.style.setProperty("--s", e.contentRect.width / 1280));
+  });
+  document.querySelectorAll(".preview").forEach(p => ro.observe(p));
+
+  // ---------- Routing ----------
+  function show(id){
+    const tool = TOOLS.find(t => t.id === id);
+
+    tabs.querySelectorAll("a").forEach(a => {
+      if (tool && a.dataset.id === tool.id) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    if (tool && tool.inbox) inboxBtn.setAttribute("aria-current", "page"); else inboxBtn.removeAttribute("aria-current");
+    if (tool) homeBtn.removeAttribute("aria-current");
+    else homeBtn.setAttribute("aria-current", "page");
+
+    if (!tool){
+      home.hidden = false;
+      Object.values(toolFrames).forEach(f => f.classList.remove("active"));
+      newtab.hidden = true;
+      document.title = "Nick Wong — Operations Tools";
+      return;
+    }
+
+    ensureFrame(tool);
+    home.hidden = true;
+    Object.values(toolFrames).forEach(f => f.classList.toggle("active", f.dataset.id === tool.id));
+    newtab.hidden = false;
+    newtab.href = tool.url;
+    document.title = tool.name + " — Nick Wong";
+
+    // Scan & Print: put the cursor in the scan box so the scanner works right away
+    const active = toolFrames[tool.id];
+    const focusScan = () => {
+      try{
+        const el = active.contentWindow.document.getElementById("delivery");
+        if (el){ active.contentWindow.focus(); el.focus(); }
+      }catch(e){}
+    };
+    focusScan();
+    active.addEventListener("load", focusScan, { once: true });
+  }
+
+  // Each tool loads once and stays alive, so work in progress survives switching.
+  function ensureFrame(tool){
+    if (!toolFrames[tool.id]){
+      const f = document.createElement("iframe");
+      f.className = "tool-frame";
+      f.src = f.dataset.loaded = frameUrl(tool);
+      f.title = tool.name;
+      f.dataset.id = tool.id;
+      f.setAttribute("allow", "clipboard-read; clipboard-write");
+      f.addEventListener("load", () => { hideToolChrome(f, tool.id); if (tool.id === "packing") customizePacking(f); applyThemeTo(f); });
+      frames.appendChild(f);
+      toolFrames[tool.id] = f;
+    }
+    return toolFrames[tool.id];
+  }
+
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+  // Load Label Requests quietly in the background so the inbox count is ready.
+  if (inboxTool) setTimeout(() => ensureFrame(inboxTool), 1500);
+</script>
 </body>
 </html>

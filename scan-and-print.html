@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nick Wong — Operations Tools</title>
+<style>
+  :root{
+    --teal: #3F9F82;
+    --teal-dark: #2D7A63;
+    --ink: #1B1F1D;
+    --sub: #5b6763;
+    --paper: #FFFFFF;
+    --mist: #F4F7F6;
+    --line: #D8E0DE;
+    --field: #FFFFFF;
+    --danger: #b3312c;
+    --danger-soft: #fbeceb;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"]{
+    --teal: #4FB894;
+    --teal-dark: #6FCBA9;
+    --ink: #E7EEEB;
+    --sub: #9AA8A3;
+    --paper: #1C2422;
+    --mist: #121816;
+    --line: #2F3B38;
+    --field: #161D1B;
+    --danger: #E8807B;
+    --danger-soft: #3a2220;
+    color-scheme: dark;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--mist);
+    color: var(--ink);
+    padding: 32px 20px 80px;
+  }
+  .wrap{ max-width: 880px; margin: 0 auto; }
+  .brandbar{
+    height:6px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-dark));
+    border-radius: 4px;
+    margin-bottom:18px;
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 28px; flex-wrap: wrap; gap:12px;
+  }
+  header .title h1{ font-size: 20px; margin:0 0 2px; letter-spacing:0.2px; }
+  header .title p{ margin:0; font-size:13px; color:var(--sub); }
+  header .right{ display:flex; align-items:center; gap:18px; }
+  .logo{ height:40px; display:block; mix-blend-mode: multiply; }
+  :root[data-theme="dark"] .logo{ filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+
+  .toggle{
+    display:inline-flex; align-items:center; gap:8px;
+    background:none; border:none; padding:0; cursor:pointer; color:var(--sub);
+    font: 600 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  .toggle .track{
+    width:38px; height:22px; border-radius:11px; background:var(--line); position:relative; transition:background .2s;
+  }
+  .toggle .knob{
+    position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%;
+    background:#fff; transition:transform .2s; display:grid; place-items:center; font-size:10px; line-height:1;
+  }
+  :root[data-theme="dark"] .toggle .track{ background:var(--teal); }
+  :root[data-theme="dark"] .toggle .knob{ transform:translateX(16px); }
+  .toggle:focus-visible{ outline:2px solid var(--teal); outline-offset:3px; border-radius:12px; }
+
+  .card{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .card h2{
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--teal-dark); margin: 0 0 14px;
+  }
+  label.lbl{ display:block; font-size:12px; color:var(--sub); font-weight:600; margin-bottom:6px; }
+
+  .scan{ display:flex; gap:10px; }
+  #delivery{
+    flex:1; min-width:0;
+    font-family:inherit; font-size:22px; font-weight:500; letter-spacing:0.04em;
+    font-variant-numeric: tabular-nums;
+    border:1px solid var(--line); border-radius:6px; padding:10px 14px;
+    background:var(--field); color:var(--ink);
+  }
+  #delivery::placeholder{ color: var(--line); opacity:1; }
+  #delivery:focus{ outline: 2px solid var(--teal); outline-offset:1px; border-color:var(--teal); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    font-size:13px; font-weight:600; padding:8px 14px; border-radius:6px;
+    border:1px solid var(--line); background:var(--field); color:var(--ink); cursor:pointer; font-family:inherit;
+  }
+  .btn:hover{ border-color: var(--teal); color: var(--teal-dark); }
+  .btn.primary{ background: var(--teal); border-color: var(--teal); color:#fff; font-size:15px; padding:0 22px; }
+  .btn.primary:hover{ background: var(--teal-dark); border-color: var(--teal-dark); color:#fff; }
+  .btn.small{ font-size:12px; padding:5px 10px; }
+  .btn:focus-visible{ outline: 2px solid var(--teal); outline-offset:2px; }
+
+  .docs{ display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:14px; }
+  .docs label{ display:flex; align-items:center; gap:7px; font-size:13.5px; cursor:pointer; }
+  .docs input{ width:16px; height:16px; accent-color: var(--teal); }
+  .docs.auto{ margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .docs .hint{ color:var(--sub); font-size:12px; }
+
+  #status{ font-size:13px; font-weight:600; margin:14px 0 0; min-height:1.4em; color:var(--teal-dark); }
+  #status.warn{ color:var(--danger); background:var(--danger-soft); padding:9px 12px; border-radius:6px; font-weight:500; }
+
+  .queue{ margin-top:14px; }
+  .queue[hidden]{ display:none; }
+  .queue-head{ display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; color:var(--sub); margin-bottom:8px; }
+  .order{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 28px; padding:12px 16px; border:1px solid var(--line); border-radius:8px; background:var(--mist); margin-top:8px; }
+  .order .dnum{ font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; min-width:92px; }
+  .order .rm{ margin-left:auto; align-self:center; background:none; border:none; color:var(--sub); font:600 12px inherit; font-family:inherit; cursor:pointer; padding:4px 6px; border-radius:4px; }
+  .order .rm:hover{ color:var(--danger); }
+  .order .rm:focus-visible{ outline:2px solid var(--teal); }
+  .order .amt{ font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .order .amt small{ font-size:12px; font-weight:600; color:var(--sub); margin-left:4px; }
+  .order .meta{ font-size:13.5px; color:var(--sub); }
+  .order .meta b{ color:var(--ink); font-weight:600; }
+  .order.miss{ background:var(--danger-soft); border-color:transparent; }
+  .order.miss .meta{ color:var(--danger); }
+
+  .card-head .tally-week{ margin-left:auto; margin-right:14px; position:relative; }
+  .tally-week summary{ list-style:none; cursor:pointer; font-size:12.5px; color:var(--sub); padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--mist); font-variant-numeric:tabular-nums; }
+  .tally-week summary::-webkit-details-marker{ display:none; }
+  .tally-week summary b{ color:var(--ink); }
+  .tally-week summary:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  .tally-pop{ position:absolute; right:0; top:calc(100% + 6px); z-index:5; width:280px; background:var(--paper); border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.12); padding:6px 10px; }
+  table.tally th{ background:none; color:var(--sub); padding:6px 4px; }
+  table.tally td{ padding:5px 4px; font-size:12.5px; }
+  table.tally td.n, table.tally th.n{ text-align:right; font-variant-numeric:tabular-nums; }
+
+  /* SAP queue mirror */
+  .sapseg{ display:inline-flex; gap:4px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--mist); }
+  .sapseg button{ font:inherit; font-size:12.5px; font-weight:600; border:0; background:transparent; color:var(--sub); padding:5px 10px; border-radius:6px; cursor:pointer; }
+  .sapseg button[aria-pressed="true"]{ background:var(--paper); color:var(--teal-dark); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .sapseg .c{ font-variant-numeric:tabular-nums; color:var(--sub); font-weight:500; margin-left:3px; }
+  .saptools{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px; }
+  .saptools input{ font:inherit; font-size:13px; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--field); color:var(--ink); flex:1 1 12rem; max-width:18rem; }
+  .sapnote{ font-size:12px; color:var(--sub); }
+  .sapnote.warn{ color:var(--danger); }
+  .sapbox{ max-height:26rem; overflow:auto; border-top:1px solid var(--line); }
+  table.sap th{ position:sticky; top:0; z-index:1; }
+  table.sap td{ font-size:13px; }
+  table.sap td.n{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  table.sap tr.pick{ cursor:pointer; }
+  table.sap tr.pick:hover td{ background:var(--mist); }
+  table.sap tr.inq td{ background:color-mix(in srgb, var(--teal) 10%, transparent); }
+  table.sap .add{ font:inherit; font-size:12px; font-weight:600; color:var(--teal-dark); background:transparent; border:1px solid var(--line); border-radius:6px; padding:3px 9px; cursor:pointer; white-space:nowrap; }
+  table.sap .add[disabled]{ opacity:.5; cursor:default; }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{
+    background: #A6A6A6; color:#fff; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.03em; padding:6px 8px; text-align:left; font-weight:700;
+  }
+  :root[data-theme="dark"] th{ background:#3a4744; }
+  td{ padding:8px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:middle; }
+  td.num{ font-weight:600; font-variant-numeric: tabular-nums; }
+  td.amtc{ font-variant-numeric: tabular-nums; white-space:nowrap; }
+  td.time{ color:var(--sub); white-space:nowrap; }
+  td.acts{ text-align:right; }
+  td.acts .btn{ margin-left:6px; }
+  .empty{ color:var(--sub); font-size:13px; padding:12px 8px; }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .card-head h2{ margin:0; }
+  .linkbtn{ background:none; border:none; color:var(--danger); font:600 12px inherit; cursor:pointer; font-family:inherit; }
+
+  @media (max-width:560px){
+    .scan{ flex-direction:column; }
+    .btn.primary{ padding:12px; }
+    td.acts .btn{ margin:3px 0 0 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brandbar"></div>
+  <header>
+    <div class="title">
+      <h1>Scan &amp; Print</h1>
+      <p>Scan one or more packing slip QRs (or type delivery numbers), then click Open docs.</p>
+    </div>
+    <div class="right">
+      <span class="logo" style="font-weight:800;letter-spacing:.08em">NICK WONG</span>
+      <button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+        <span class="track"><span class="knob" id="knob">☀︎</span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>Scan</h2>
+    <label class="lbl" for="delivery">Delivery number</label>
+    <div class="scan">
+      <input id="delivery" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="12345678">
+      <button class="btn primary" id="openBtn" type="button">Open docs</button>
+      <button class="btn" id="clearAllBtn" type="button" title="Clear the scan box and the ready-to-open list">Clear all</button>
+    </div>
+    <div class="docs">
+      <label><input type="checkbox" id="doc-gts" checked> GTS invoice</label>
+      <label><input type="checkbox" id="doc-pack" checked> Packing slip</label>
+      <label><input type="checkbox" id="doc-pick"> Pick list</label>
+      <label><input type="checkbox" id="doc-dash"> Shipping dashboard</label>
+    </div>
+    <div class="docs auto">
+      <label><input type="checkbox" id="autoOpen"> Open docs automatically when scanned</label>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="queue" id="queue" hidden>
+      <div class="queue-head"><span id="queueCount"></span><button class="linkbtn" id="queueClear" type="button">Clear</button></div>
+      <div id="queueList" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card" id="sapCard" hidden>
+    <div class="card-head"><h2>SAP queue</h2><span class="sapnote" id="sapNote"></span></div>
+    <div class="saptools">
+      <div class="sapseg" id="sapSeg">
+        <button type="button" data-stage="pick" aria-pressed="true">Pick<span class="c" id="c-pick"></span></button>
+        <button type="button" data-stage="pack" aria-pressed="false">Pack<span class="c" id="c-pack"></span></button>
+        <button type="button" data-stage="finalize" aria-pressed="false">Finalize<span class="c" id="c-finalize"></span></button>
+      </div>
+      <input type="search" id="sapSearch" placeholder="Search delivery, Q-number, ship to, country…">
+    </div>
+    <div class="sapbox">
+      <table class="sap">
+        <thead><tr><th>Delivery #</th><th>Q-Number</th><th>Ship To</th><th>Ctry</th><th class="n">Est. USD</th><th>Status</th><th>Operator</th><th></th></tr></thead>
+        <tbody id="sapBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Recent</h2>
+      <details class="tally-week">
+        <summary id="tallyTop" title="Orders whose documents were opened today on this computer (each counted once). Click for the last 7 days."></summary>
+        <div class="tally-pop">
+          <table class="tally">
+            <thead><tr><th>Day</th><th class="n">Orders</th><th class="n amth2" hidden>Est. USD</th></tr></thead>
+            <tbody id="tallyBody"></tbody>
+          </table>
+        </div>
+      </details>
+      <button class="linkbtn" id="clearBtn" type="button">Clear list</button>
+    </div>
+    <table>
+      <thead><tr><th>Delivery #</th><th class="amth" hidden>Est. Amt. USD</th><th>Time</th><th style="text-align:right">Reopen</th></tr></thead>
+      <tbody id="recent"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const ECP = ""; // demo: internal document service removed
+  const GTS = ""; // demo: internal system removed
+  const ECP_GUI = ""; // demo: internal system removed
+  // Selection-screen field for the delivery number. Leave "" to open the dashboard's selection screen;
+  // set it (e.g. "S_VBELN-LOW") to jump straight to the delivery.
+  const DASH_FIELD = "";
+  const DOCS = {
+    gts:  { name: "GTS invoice",  url: d => `${GTS}?~transaction=*comminv%20P_VBELN=${d};&~nosplash=1&sap-language=EN` },
+    pack: { name: "Packing slip", url: d => `${ECP}(DocID='${d}',DocType='Pack')/$value` },
+    pick: { name: "Pick list",    url: d => `${ECP}(DocID='${d}',DocType='Pick')/$value` },
+    dash: { name: "Shipping dashboard", url: d => `${ECP_GUI}?~transaction=${DASH_FIELD ? `*SHIPDASH%20${DASH_FIELD}=${d};` : "SHIPDASH"}&~nosplash=1&sap-language=EN` }
+  };
+
+  const $ = id => document.getElementById(id);
+  const input = $("delivery"), status = $("status"), recentEl = $("recent");
+  const store = {
+    get(k, f){ try{ const v = localStorage.getItem(k); return v === null ? f : JSON.parse(v); } catch { return f; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  function applyTheme(t){
+    document.documentElement.dataset.theme = t;
+    $("knob").textContent = t === "dark" ? "☾" : "☀︎";
+    $("themeToggle").setAttribute("aria-pressed", t === "dark");
+  }
+  applyTheme(store.get("sd-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  $("themeToggle").onclick = () => {
+    const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(t); store.set("sd-theme", t); input.focus();
+  };
+
+  const saved = store.get("sd-docs", null);
+  for (const k of Object.keys(DOCS)){
+    const box = $("doc-" + k);
+    if (saved && k in saved) box.checked = saved[k];
+    box.onchange = () => {
+      store.set("sd-docs", Object.fromEntries(Object.keys(DOCS).map(x => [x, $("doc-" + x).checked])));
+      input.focus();
+    };
+  }
+
+  function normalize(raw){
+    const digits = String(raw).replace(/\D/g, "").replace(/^0+/, "");
+    if (!digits || digits.length > 10) return null;
+    return digits.padStart(10, "0");
+  }
+  function show(msg, warn){ status.textContent = msg; status.className = warn ? "warn" : ""; }
+
+  // ---- Batch: scanned deliveries waiting for "Open docs" ----
+  let queue = store.get("sd-queue", []);
+  const saveQueue = () => { store.set("sd-queue", queue); renderQueue(); };
+
+  function run(){
+    const list = [...queue];
+    const typed = normalize(input.value);
+    if (input.value.trim() && !typed){ show("That isn't a delivery number. Scan the packing slip QR or type the 8 digits, like 12345678.", true); input.select(); return; }
+    if (typed){ const t = typed.replace(/^0+/, ""); if (!list.includes(t)) list.push(t); }
+    if (!list.length){ show("Scan a delivery first.", true); input.focus(); return; }
+    const keys = Object.keys(DOCS).filter(k => $("doc-" + k).checked);
+    if (!keys.length){ show("Tick at least one document.", true); return; }
+    let blocked = 0;
+    for (const num of list){
+      for (const k of keys){ if (!window.open(DOCS[k].url(normalize(num)), "_blank")) blocked++; }
+    }
+    if (blocked) show(`Chrome blocked ${blocked} tab${blocked > 1 ? "s" : ""}. Click the blocked pop-up icon in the address bar, choose "Always allow", then click Open docs again.`, true);
+    else show(`Opened ${keys.map(k => DOCS[k].name).join(" and ")} for ${list.length === 1 ? list[0] : list.length + " deliveries"}.`);
+    if (!blocked){
+      for (const num of list){ addRecent(num); recordTally(num); }
+      queue = []; saveQueue();
+    }
+    input.value = "";
+    input.focus();
+  }
+
+  // ---- Est. Amt. USD from the Shipping Dashboard ----
+  // Filled in by the "Scan & Print: dashboard amounts" Tampermonkey script, which reads
+  // SHIPDASH lists as they're viewed in SAP. Without the script, this stays off.
+  let orders = null;
+  function money(n){ return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function orderFor(num){
+    const k = String(num).replace(/^0+/, "");
+    if (orders && orders[k]) return orders[k];
+    // Fall back to the SAP queue mirror (same data, read from the open dashboard lists).
+    for (const st of ["pick", "pack", "finalize"]){
+      const r = sap && sap[st] && sap[st].rows[k];
+      if (r){ const amt = sapAmt(pickCol(r, "est. amt")); if (amt !== null) return { amt, q: pickCol(r, "q-number"), ship: pickCol(r, "ship to"), country: pickCol(r, "country") }; }
+    }
+    return null;
+  }
+  const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+  // Ask the open SAP dashboard tabs to refresh now when a scanned delivery has no amount.
+  const asked = {};
+  function askRefresh(num){
+    if (!orders || orderFor(num)) return;
+    asked[num] = Date.now();
+    window.postMessage({ type: "sd-refresh-request", num }, "*");
+    setTimeout(renderQueue, 25500);
+  }
+  function renderQueue(){
+    const box = $("queue"), listEl = $("queueList");
+    box.hidden = !queue.length;
+    $("queueCount").textContent = `Ready to open: ${queue.length} deliver${queue.length === 1 ? "y" : "ies"}`;
+    listEl.innerHTML = "";
+    for (const num of queue){
+      const o = orderFor(num);
+      const row = document.createElement("div");
+      row.className = "order" + (orders && !o && !(Date.now() - (asked[num] || 0) < 25000) ? " miss" : "");
+      row.innerHTML = `<span class="dnum">${esc(num)}</span>` + (
+        !orders ? "" :
+        !o && Date.now() - (asked[num] || 0) < 25000 ? `<span class="meta">Asking SAP to refresh for this one…</span>` :
+        !o ? `<span class="meta">No amount yet. It isn’t in your open Shipping Dashboard lists (check its stage and the date range).</span>` :
+        `<span class="amt">${money(o.amt)}<small>Est. USD</small></span>
+         ${o.ship ? `<span class="meta"><b>${esc(o.ship)}</b>${o.country ? " (" + esc(o.country) + ")" : ""}</span>` : ""}
+         ${o.q ? `<span class="meta">${esc(o.q)}</span>` : ""}`
+      ) + `<button class="rm" type="button" aria-label="Remove ${esc(num)}">Remove</button>`;
+      row.querySelector(".rm").onclick = () => { queue = queue.filter(x => x !== num); saveQueue(); input.focus(); };
+      listEl.appendChild(row);
+    }
+    if (typeof renderSap === "function" && sap) renderSap();
+  }
+  $("clearAllBtn").onclick = () => { queue = []; saveQueue(); input.value = ""; show(""); input.focus(); };
+  $("queueClear").onclick = () => { queue = []; saveQueue(); show(""); input.focus(); };
+  window.addEventListener("message", e => {
+    if (e.source !== window || !e.data || e.data.type !== "sd-orders-data") return;
+    orders = e.data.rows || {};
+    if (e.data.sap) sap = e.data.sap;
+    document.querySelector(".amth").hidden = false;
+    renderRecent(); renderQueue(); renderTally(); renderSap();
+  });
+  window.postMessage({ type: "sd-orders-request" }, "*");
+
+  // ---- Daily tally: deliveries whose documents were opened, once per day ----
+  const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  let tally = store.get("sd-tally", null);
+  if (!tally){   // first run: start from what's already in Recent
+    tally = {};
+    for (const r of store.get("sd-recent", [])){ const k = dayKey(r.at); (tally[k] = tally[k] || []).includes(r.num) || tally[k].push(r.num); }
+    store.set("sd-tally", tally);
+  }
+  document.addEventListener("click", e => { const d = document.querySelector(".tally-week"); if (d.open && !d.contains(e.target)) d.open = false; });
+  function recordTally(num){
+    const k = dayKey(Date.now());
+    tally[k] = tally[k] || [];
+    if (!tally[k].includes(num)) tally[k].push(num);
+    const keys = Object.keys(tally).sort();
+    while (keys.length > 120) delete tally[keys.shift()];
+    store.set("sd-tally", tally);
+    renderTally();
+  }
+  function dayValue(nums){
+    let sum = 0, missing = 0;
+    for (const n of nums){ const o = orderFor(n); if (o) sum += o.amt; else missing++; }
+    return { sum, missing };
+  }
+  function renderTally(){
+    const today = dayKey(Date.now());
+    const t = tally[today] || [];
+    const v = dayValue(t);
+    $("tallyTop").innerHTML = `Today: <b>${t.length}</b> order${t.length === 1 ? "" : "s"}` + (orders && t.length ? ` · <b>${money(v.sum)}</b>` : "") + " ▾";
+    document.querySelector(".amth2").hidden = !orders;
+    const body = $("tallyBody"); body.innerHTML = "";
+    for (let i = 0; i < 7; i++){
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const k = dayKey(d), nums = tally[k] || [];
+      const tr = document.createElement("tr");
+      const label = i === 0 ? "Today" : i === 1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+      const dv = dayValue(nums);
+      tr.innerHTML = `<td>${label}</td><td class="n">${nums.length}</td>` + (orders ? `<td class="n">${nums.length ? money(dv.sum) : "–"}</td>` : "");
+      body.appendChild(tr);
+    }
+  }
+
+  // ---- SAP queue: mirror of the Shipping Dashboard lists, read by the Tampermonkey script ----
+  let sap = null, sapStage = store.get("sd-sapstage", "pick"), sapQuery = "";
+  function sapAmt(t){
+    t = String(t || "").replace(/[^0-9.,-]/g, "");
+    if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
+    else t = t.replace(/,/g, "");
+    const n = parseFloat(t); return isNaN(n) ? null : n;
+  }
+  const pickCol = (r, ...names) => { for (const n of names){ const k = Object.keys(r).find(x => x.toLowerCase().startsWith(n)); if (k) return r[k]; } return ""; };
+  function renderSap(){
+    const card = $("sapCard");
+    if (!sap){ card.hidden = true; return; }      // no Tampermonkey script (or an old version)
+    card.hidden = false;
+    const stages = ["pick", "pack", "finalize"].concat(sap.list ? ["list"] : []);
+    if (sap.list && !document.querySelector('#sapSeg [data-stage="list"]')){
+      const b = document.createElement("button"); b.type = "button"; b.dataset.stage = "list";
+      b.innerHTML = 'Other<span class="c" id="c-list"></span>';
+      b.onclick = () => { sapStage = "list"; store.set("sd-sapstage", sapStage); renderSap(); };
+      $("sapSeg").appendChild(b);
+    }
+    for (const st of stages){
+      const d = sap[st];
+      $("c-" + st).textContent = d ? (Object.keys(d.rows).length < d.total ? `${Object.keys(d.rows).length}/${d.total}` : d.total) : "–";
+    }
+    document.querySelectorAll("#sapSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.stage === sapStage)));
+    const d = sap[sapStage], body = $("sapBody"), note = $("sapNote");
+    body.innerHTML = "";
+    if (!d){
+      note.className = "sapnote"; note.textContent = "";
+      body.innerHTML = `<tr><td colspan="8" class="empty">Nothing from SAP yet. Open the ${sapStage === "finalize" ? "Finalize" : sapStage === "pack" ? "Pack" : "Pick"} list in SHIPDASH in a background SAP tab (reload it after updating the script).</td></tr>`;
+      return;
+    }
+    const got = Object.keys(d.rows).length;
+    const t = new Date(d.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    note.className = "sapnote" + (got < d.total ? " warn" : "");
+    note.textContent = `Updated ${t}` + (got < d.total ? ` · showing ${got} of ${d.total} (zoom out the SAP tab, Cmd + −, so every row fits)` : "");
+    let rows = Object.entries(d.rows).map(([num, r]) => ({ num, r }));
+    if (sapQuery) rows = rows.filter(x => (x.num + " " + Object.values(x.r).join(" ")).toLowerCase().includes(sapQuery));
+    rows.sort((a, b) => (pickCol(a.r, "country") + a.num).localeCompare(pickCol(b.r, "country") + b.num));
+    if (!rows.length){ body.innerHTML = `<tr><td colspan="8" class="empty">Nothing matches.</td></tr>`; return; }
+    for (const { num, r } of rows){
+      const amt = sapAmt(pickCol(r, "est. amt"));
+      const inQ = queue.includes(num);
+      const tr = document.createElement("tr");
+      tr.className = "pick" + (inQ ? " inq" : "");
+      tr.title = "Click to add to the scan list";
+      tr.innerHTML = `<td><b>${esc(num)}</b></td><td>${esc(pickCol(r, "q-number"))}</td><td>${esc(pickCol(r, "ship to"))}</td>` +
+        `<td>${esc(pickCol(r, "country"))}</td><td class="n">${amt === null ? "–" : money(amt)}</td>` +
+        `<td>${esc(pickCol(r, "picking st", "status"))}</td><td>${esc(pickCol(r, "operator"))}</td>` +
+        `<td><button class="add" type="button" ${inQ ? "disabled" : ""}>${inQ ? "Added" : "+ Add"}</button></td>`;
+      tr.onclick = () => {
+        if (queue.includes(num)) return;
+        queue.push(num); saveQueue(); renderSap();
+        show(`Added ${num}. Scan or add more, or click Open docs.`);
+        input.focus();
+      };
+      body.appendChild(tr);
+    }
+  }
+  document.querySelectorAll("#sapSeg button").forEach(b => b.onclick = () => { sapStage = b.dataset.stage; store.set("sd-sapstage", sapStage); renderSap(); });
+  $("sapSearch").oninput = e => { sapQuery = e.target.value.trim().toLowerCase(); renderSap(); };
+
+  function addRecent(num){
+    const list = store.get("sd-recent", []).filter(r => r.num !== num);
+    list.unshift({ num, at: Date.now() });
+    store.set("sd-recent", list.slice(0, 15));
+    renderRecent();
+  }
+  function renderRecent(){
+    const list = store.get("sd-recent", []);
+    recentEl.innerHTML = "";
+    if (!list.length){ recentEl.innerHTML = `<tr><td colspan="${orders ? 4 : 3}" class="empty">Scanned deliveries show up here so you can reopen a document.</td></tr>`; return; }
+    for (const r of list){
+      const t = new Date(r.at);
+      const today = t.toDateString() === new Date().toDateString();
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td class="num">${r.num}</td>${orders ? `<td class="amtc">${orderFor(r.num) ? money(orderFor(r.num).amt) : "–"}</td>` : ""}<td class="time">${today ? t.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : t.toLocaleDateString([], {month:"short", day:"numeric"})}</td><td class="acts"></td>`;
+      for (const k of Object.keys(DOCS)){
+        const b = document.createElement("button");
+        b.className = "btn small"; b.type = "button"; b.textContent = DOCS[k].name;
+        b.onclick = () => { window.open(DOCS[k].url(normalize(r.num)), "_blank"); input.focus(); };
+        tr.lastChild.appendChild(b);
+      }
+      recentEl.appendChild(tr);
+    }
+  }
+  $("clearBtn").onclick = () => { store.set("sd-recent", []); renderRecent(); input.focus(); };
+
+  // Scanning (or pressing Enter) only looks the delivery up; documents open when "Open docs" is clicked.
+  function preview(){
+    const d = normalize(input.value);
+    if (!d){ show("That isn't a delivery number. Scan the packing slip QR or type the 8 digits, like 12345678.", true); input.select(); return; }
+    const short = d.replace(/^0+/, "");
+    if (queue.includes(short)) show(`${short} is already in the list.`);
+    else { queue.push(short); askRefresh(short); saveQueue(); show(`Added ${short}. Scan the next one, or click Open docs.`); }
+    input.value = "";
+    input.focus();
+  }
+  const auto = $("autoOpen");
+  auto.checked = store.get("sd-autoopen", false);
+  auto.onchange = () => { store.set("sd-autoopen", auto.checked); input.focus(); };
+  input.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); auto.checked ? run() : preview(); } });
+  $("openBtn").onclick = run;
+  renderRecent();
+  renderQueue();
+  renderTally();
+  // Lets the tools hub switch this page's theme
+  window.setTheme = t => applyTheme(t === "dark" ? "dark" : "light");
+  // Inside the hub, the hub decides when to focus the box (so previews don't steal focus)
+  if (window.top === window.self) input.focus();
+</script>
+</body>
+</html>
