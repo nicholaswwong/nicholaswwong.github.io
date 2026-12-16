@@ -374,15 +374,24 @@
       <div class="home-wrap">
         <h2 class="section-label reveal">All tools</h2>
         <div class="tiles" id="tiles"></div>
+        <h2 class="section-label reveal" style="margin-top:36px">Try it with sample documents</h2>
+        <p style="color:var(--ink-soft,#5b6b7a);max-width:720px">Fictional showcase files — download one, then use the matching tool's Upload / Import from PDF to see the full flow.</p>
+        <ul style="line-height:2">
+          <li><a href="./samples/sample-packing-slip.pdf" download>Sample packing slip (PDF)</a> — Packing Slips “Import from PDF” + ADC &amp; COO (COO upload)</li>
+          <li><a href="./samples/sample-pick-list.pdf" download>Sample pick list (PDF)</a> — ADC &amp; COO (ADC upload), then paste <a href="./samples/sample-lot-release.txt" download>sample lot-release text</a></li>
+          <li><a href="./samples/sample-commercial-invoice.pdf" download>Sample commercial invoice (PDF)</a> — HTS Calculator upload</li>
+          <li><a href="./samples/sample-order.csv" download>Sample order (CSV)</a> · <a href="./samples/sample-hts-worksheet.csv" download>HTS worksheet (CSV)</a></li>
+          <li><a href="./samples/sample-pickup-slip.pdf" download>Sample internal pick-up slip (PDF)</a> · <a href="./samples/sample-label-request-email.txt" download>Sample label-request email</a></li>
+          <li><a href="./samples/README.md">All samples + step-by-step showcase script</a></li>
+        </ul>
       </div>
     </div>
   </section>
 </main>
 
 <script>
-  // Label Requests web app URL (Apps Script: Deploy > Manage deployments > Web app URL).
-  // While it's blank, the Label Requests tool stays hidden.
-  const LABEL_REQUESTS_URL = ""; // demo: internal label-request app removed
+  // Label Requests: sanitized demo page with fictional data.
+  const LABEL_REQUESTS_URL = "./label-requests.html";
 
   // Add, rename or reorder tools here. "group" sets which labeled row of tabs a tool sits in.
   // themeByUrl: the tool lives on another site, so the hub passes light/dark in its address instead.
@@ -390,6 +399,9 @@
     { id: "packing", name: "Packing Slips",  url: "./packing.html",
       group: "Documents",
       blurb: "Enter shipment details once, split items across boxes, and download a PDF slip for each box." },
+    { id: "adc-coo", name: "ADC & COO", url: "./adc-coo.html",
+      group: "Documents",
+      blurb: "Pick list PDF in, ADC Excel out; packing slip PDF in, Certificate of Origin Word doc out." },
     { id: "hts",     name: "HTS Calculator", url: "./hts.html",
       group: "Documents",
       blurb: "Upload commercial invoices, match line items to HS codes, and get totals per code." },
@@ -399,9 +411,9 @@
     { id: "pickup",  name: "Internal Pick Up", url: "./internal-pickup.html",
       group: "Daily ops",
       blurb: "Scan an internal order to write its pick-up email: contact, storage and time filled in, ready in Gmail." },
-    { id: "requests", name: "Label Requests", url: LABEL_REQUESTS_URL, themeByUrl: true,
+    { id: "requests", name: "Label Requests", url: LABEL_REQUESTS_URL,
       inbox: true,   // opened from the inbox button in the header, not a tab
-      blurb: "Live view of internal shipping label requests: what's open, needs attention and shipped." }
+      blurb: "Shipping label requests at a glance: what's open, needs attention and shipped. Demo data." }
   ].filter(t => t.url);
 
   // Address for a tool's frame: tools on other sites get the hub's theme and embed mode in the URL.
@@ -606,7 +618,7 @@
     window.addEventListener("message", e => {
       const m = e.data;
       if (!m || m.type !== "label-requests-summary") return;
-      if (!/^https:\/\/([a-z0-9-]+\.)*(google\.com|googleusercontent\.com)$/.test(e.origin)) return;
+      if (e.origin !== location.origin) return;
       const open = Number(m.open) || 0, attention = Number(m.attention) || 0;
       inboxCount.hidden = false;   // 0 shows too, so you can tell it is connected
       inboxCount.textContent = attention || open;

@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nick Wong — ADC & COO Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{
+    --ink:#232e35;
+    --ink-soft:#5b6b7a;
+    --ink-faint:#8b98a3;
+    --line:#e2e5e2;
+    --line-soft:#ecefec;
+    --bg:#f4f5f4;
+    --panel:#ffffff;
+    --table-head:#98a8b3;
+    --accent:#04a973;
+    --accent-strong:#19805e;
+    --accent-soft:#e1f9f1;
+    --accent-grad-a:#19805e;
+    --accent-grad-b:#2ad39b;
+    --amber:#a8641b;
+    --amber-soft:#fbf1e3;
+    --danger:#b3372c;
+    --danger-soft:#fbeceb;
+    --muted-btn:#98a8b3;
+    --submit-ready:#34434e;
+    --submit-ready-hover:#232e35;
+    --transition: background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  [data-theme="dark"]{
+    --ink:#e0e5eb;
+    --ink-soft:#98a8b3;
+    --ink-faint:#6d7d88;
+    --line:#354652;
+    --line-soft:#2a3841;
+    --bg:#0f0f10;
+    --panel:#1a232a;
+    --table-head:#354652;
+    --accent:#2ad39b;
+    --accent-strong:#2ad39b;
+    --accent-soft:#15332a;
+    --accent-grad-a:#144348;
+    --accent-grad-b:#2ad39b;
+    --amber:#e0a75e;
+    --amber-soft:#3a2f1c;
+    --danger:#e07b6d;
+    --danger-soft:#3a2422;
+    --muted-btn:#354652;
+    --submit-ready:#5b6b7a;
+    --submit-ready-hover:#6d7d88;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    margin:0;
+    font-family:-apple-system, "Segoe UI", system-ui, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding:0 20px 80px;
+    transition:var(--transition);
+  }
+  .topbar{
+    height:4px;
+    margin:0 auto;
+    max-width:1080px;
+    border-radius:0 0 4px 4px;
+    background:linear-gradient(90deg, var(--accent-grad-a), var(--accent-grad-b));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding-top:28px;}
+  header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:28px;
+    flex-wrap:wrap;
+  }
+  header h1{
+    font-size:30px;
+    font-weight:800;
+    margin:0 0 6px;
+    letter-spacing:-.3px;
+  }
+  header p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+  .brand{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding-top:6px;
+  }
+  .brand-word{
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.32em;
+    color:var(--ink);
+  }
+  .brand-dot{
+    color:var(--accent);
+    font-weight:700;
+  }
+  .brand-sub{
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.28em;
+    color:var(--accent);
+  }
+  .theme-toggle{
+    width:64px;height:34px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--line-soft);
+    cursor:pointer;
+    margin-left:4px;
+    padding:3px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    transition:var(--transition);
+  }
+  .theme-toggle.on{
+    justify-content:flex-end;
+    background:var(--line-soft);
+  }
+  .theme-toggle .knob{
+    width:26px;height:26px;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;
+    transition:background .18s ease;
+    flex-shrink:0;
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px;
+    margin-bottom:22px;
+    transition:var(--transition);
+  }
+
+  .eyebrow{
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    color:var(--accent);
+    margin:0 0 12px;
+  }
+
+  #dropzone, #cooDropzone{
+    border:2px dashed var(--line);
+    border-radius:10px;
+    padding:40px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+    color:var(--ink-faint);
+    background:var(--bg);
+  }
+  #dropzone.drag, #cooDropzone.drag{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  #dropzone .icon, #cooDropzone .icon{font-size:24px;margin-bottom:8px;}
+  #dropzone .main, #cooDropzone .main{font-size:14.5px;font-weight:500;color:var(--ink-faint);}
+  #dropzone .sub, #cooDropzone .sub{font-size:12.5px;color:var(--ink-faint);margin-top:6px;}
+  #fileInput, #cooFileInput{display:none;}
+
+  .status-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:16px;
+    font-size:13px;
+  }
+  .status-row.hidden{display:none;}
+  .file-chip{
+    display:flex;align-items:center;gap:8px;
+    background:var(--line-soft);
+    border-radius:6px;
+    padding:8px 12px;
+    color:var(--ink-soft);
+  }
+  .file-chip b{color:var(--ink);font-weight:600;}
+  .linklike{
+    background:none;border:none;color:var(--accent);
+    font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline;
+    font-weight:600;
+  }
+
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:4px;
+  }
+  .toolbar .count{color:var(--ink-soft);font-size:12.5px;}
+
+  .order-row{
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:20px;
+  }
+  .order-row label{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .order-row input{
+    font-size:14px;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    width:180px;
+    font-weight:600;
+    background:var(--panel);
+    color:var(--ink);
+    transition:var(--transition);
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#fff;
+    background:var(--table-head);
+    padding:10px 10px;
+    white-space:nowrap;
+    font-weight:700;
+  }
+  thead th:first-child{border-radius:6px 0 0 6px;}
+  thead th:last-child{border-radius:0 6px 6px 0;}
+  tbody td{
+    border-bottom:1px solid var(--line-soft);
+    padding:6px 6px;
+  }
+  tbody tr:hover{background:var(--bg);}
+  td input{
+    width:100%;
+    border:1px solid transparent;
+    background:transparent;
+    padding:7px 8px;
+    font-size:13.5px;
+    border-radius:5px;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  td input:hover{border-color:var(--line);}
+  td input:focus{
+    outline:none;
+    border-color:var(--accent);
+    background:var(--panel);
+  }
+  td.manual input{background:var(--amber-soft);}
+  td.manual input:focus{background:var(--panel);}
+  td.filled input{background:var(--accent-soft);}
+  td.filled input:focus{background:var(--panel);}
+  tbody tr td{transition:background .6s ease;}
+  tbody tr.flash td{background:var(--accent-soft);}
+  @media (prefers-reduced-motion: reduce){ tbody tr td{transition:none;} }
+  .lookup-link{
+    display:inline-flex;align-items:center;
+    font-size:12.5px;font-weight:600;white-space:nowrap;
+    color:var(--accent);text-decoration:none;
+    border:1px solid var(--line);border-radius:6px;padding:6px 10px;
+  }
+  .lookup-link:hover{border-color:var(--accent);background:var(--accent-soft);}
+  .lookup-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .lookup-link.disabled{pointer-events:none;opacity:.4;}
+  .date-progress{font-size:12.5px;color:var(--ink-soft);}
+  .date-progress.done{color:var(--accent);font-weight:600;}
+  .paste-zone{
+    margin-top:18px;border:2px dashed var(--line);border-radius:10px;
+    padding:14px 16px;background:var(--bg);transition:border-color .2s, background .2s;
+  }
+  .paste-zone.flash{border-color:var(--accent);background:var(--accent-soft);}
+  .paste-zone .title{font-size:13.5px;font-weight:700;color:var(--ink);margin:0 0 4px;}
+  .paste-zone .hint{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;line-height:1.55;}
+  .paste-zone textarea{
+    width:100%;height:44px;resize:none;border:1px solid var(--line);border-radius:7px;
+    padding:10px 11px;font-family:inherit;font-size:13px;background:var(--panel);color:var(--ink);
+  }
+  .paste-zone textarea:focus{outline:none;border-color:var(--accent);}
+  .grab-row{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap;}
+  .grab-row .hint{margin:0;flex:1;min-width:240px;}
+  .grab-link{
+    display:inline-flex;align-items:center;white-space:nowrap;cursor:grab;
+    font-size:13px;font-weight:700;color:#fff;text-decoration:none;
+    background:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:7px 14px;
+  }
+  .grab-link:hover{background:var(--accent-strong);border-color:var(--accent-strong);}
+  .grab-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .rownum{color:var(--ink-faint);font-size:12px;width:26px;text-align:center;}
+  .delbtn{
+    border:none;background:none;color:var(--ink-faint);cursor:pointer;
+    font-size:15px;padding:4px 6px;border-radius:5px;line-height:1;
+  }
+  .delbtn:hover{color:var(--danger);background:var(--danger-soft);}
+
+  .addrow-btn{
+    margin-top:12px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-size:13.5px;
+    font-weight:600;
+    padding:9px 14px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .addrow-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  .legend{
+    display:flex;gap:16px;margin-top:16px;font-size:12px;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:10px;height:10px;border-radius:2px;display:inline-block;}
+  .swatch.manual{background:var(--amber-soft);border:1px solid #e4c592;}
+  .swatch.auto{background:var(--accent-soft);border:1px solid #b9ddd2;}
+
+  .actions{
+    display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:22px;
+  }
+  button{font-family:inherit;}
+  button.btn{
+    padding:11px 20px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--ink);
+  }
+  button.btn:hover{border-color:var(--ink-faint);}
+  button.btn-danger{
+    background:var(--panel);
+    border:1px solid var(--danger);
+    color:var(--danger);
+  }
+  button.btn-danger:hover{background:var(--danger-soft);}
+  button.primary{
+    background:var(--accent);
+    color:#fff;
+    border:1px solid var(--accent);
+    padding:11px 22px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  button.primary:disabled{background:var(--muted-btn);border-color:var(--muted-btn);cursor:not-allowed;}
+  button.primary:hover:not(:disabled){background:var(--accent-strong);border-color:var(--accent-strong);}
+  button.btn-submit{
+    background:var(--muted-btn);
+    color:#fff;
+    border:1px solid var(--muted-btn);
+  }
+  button.btn-submit{transition:background .18s ease, border-color .18s ease, opacity .18s ease;}
+  button.btn-submit:disabled{opacity:.55;cursor:not-allowed;}
+  /* Once a file is selected, Submit turns dark so it's clear it's ready to press */
+  button.btn-submit:not(:disabled){background:var(--submit-ready);border-color:var(--submit-ready);}
+  button.btn-submit:hover:not(:disabled){background:var(--submit-ready-hover);border-color:var(--submit-ready-hover);}
+
+  .upload-actions{
+    display:flex;
+    gap:12px;
+    margin-top:16px;
+  }
+
+  .empty{
+    text-align:center;
+    padding:32px 10px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+  }
+
+  .section-divider{
+    border:none;
+    border-top:1px solid var(--line);
+    margin:36px 0 32px;
+  }
+
+  .coo-field-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .coo-field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .coo-field label{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+  }
+  .coo-field .manual-tag{
+    display:inline-block;
+    font-size:10px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--amber);
+    background:var(--amber-soft);
+    border-radius:4px;
+    padding:1px 6px;
+    margin-left:6px;
+    vertical-align:middle;
+  }
+  .coo-field .char-count{
+    font-weight:500;
+    text-transform:none;
+    letter-spacing:0;
+    color:var(--ink-faint);
+    font-size:11px;
+  }
+  .coo-field .char-count.warn{ color:var(--amber); }
+  .coo-field input,
+  .coo-field textarea{
+    font-size:14px;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:var(--panel);
+    color:var(--ink);
+    font-family:inherit;
+    transition:var(--transition);
+  }
+  .coo-field input:disabled{
+    background:var(--line-soft);
+    color:var(--ink-soft);
+  }
+  .coo-field textarea{
+    resize:vertical;
+    line-height:1.5;
+  }
+  .coo-field input:focus,
+  .coo-field textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+
+  /* Resizable table columns */
+  table.rtable{table-layout:fixed;}
+  table.rtable thead th{overflow:hidden;text-overflow:ellipsis;}
+  thead th{position:relative;}
+  .col-resizer{
+    position:absolute;top:0;right:0;width:10px;height:100%;
+    cursor:col-resize;z-index:2;touch-action:none;
+  }
+  .col-resizer::after{
+    content:'';position:absolute;right:3px;top:22%;height:56%;width:2px;border-radius:1px;
+    background:rgba(255,255,255,.45);transition:background .15s;
+  }
+  .col-resizer:hover::after,.col-resizer.active::after{background:#fff;}
+  body.col-resizing, body.col-resizing *{cursor:col-resize !important;user-select:none !important;}
+  .resize-hint{font-size:12px;color:var(--ink-faint);}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:7px;
+    font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+  .toast.err{background:var(--danger);color:#fff;}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ADC Generator</h1>
+      <p>Pick list PDF in, ADC Excel out. Manufacturing &amp; Expiration Dates fill in from each lot's release page (demo: paste sample lot-release text).</p>
+    </div>
+    <div class="brand">
+      <span class="brand-word">N I C K&nbsp; W O N G</span>
+      <span class="brand-dot">·</span>
+      <span class="brand-sub">OPERATIONS</span>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle light or dark mode">
+        <span class="knob" id="themeIcon">☀</span>
+      </button>
+    </div>
+  </header>
+
+  <p class="eyebrow">UPLOAD PICK LIST</p>
+  <div class="panel" id="uploadPanel">
+    <div id="dropzone">
+      <div class="icon">📄</div>
+      <div class="main">Drop one or more pick list PDFs here, or click to choose</div>
+      <div class="sub">Parses Part #, Quantity, and Lot # for every line item, keeping each order's rows labelled</div>
+    </div>
+    <input type="file" id="fileInput" accept="application/pdf" multiple>
+    <div class="status-row hidden" id="statusRow">
+      <div class="file-chip" id="fileChip"></div>
+    </div>
+    <div class="upload-actions">
+      <button class="btn" id="uploadBtn">Upload</button>
+      <button class="btn btn-danger" id="clearUploadBtn">Clear</button>
+      <button class="btn btn-submit" id="submitBtn" disabled>Submit</button>
+    </div>
+  </div>
+
+  <p class="eyebrow" id="lineItemsEyebrow" style="display:none;">LINE ITEMS</p>
+  <div class="panel" id="dataPanel" style="display:none;">
+    <div class="order-row">
+      <label for="orderNumber">Order Number</label>
+      <input type="text" id="orderNumber" placeholder="Q-000000">
+    </div>
+
+    <div class="toolbar">
+      <span class="count" id="rowCount">0 rows</span>
+      <span class="resize-hint">Drag the column dividers to resize · double-click a divider to reset</span>
+      <span class="date-progress" id="dateProgress"></span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="rownum">#</th>
+          <th>Order #</th>
+          <th>Part Number</th>
+          <th>Quantity</th>
+          <th>Batch# / Lot#</th>
+          <th>Lot Release</th>
+          <th>Manufacturing Date</th>
+          <th>Expiration Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rowsBody"></tbody>
+    </table>
+
+    <button class="addrow-btn" id="addRowBtn">+ Add Item</button>
+
+    <div class="paste-zone" id="pasteZone">
+      <p class="title">Fill dates from lot release</p>
+      <p class="hint">Paste sample lot-release text (see samples/sample-lot-release.txt) and the matching row fills itself, in any order.</p>
+      <textarea id="pasteBox" placeholder="Paste lot-release text here (or anywhere on this page)" aria-label="Paste lot-release text"></textarea>
+      <div class="grab-row">
+        <a class="grab-link" id="grabLink" href="#" title="Drag me to your bookmarks bar">Grab lot dates</a>
+        <p class="hint"><b>Demo:</b> the bookmarklet works on any lot-release page containing Part / Lot / Manufacturing / Expiration dates.</p>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="swatch auto"></span>Filled in</span>
+      <span><span class="swatch manual"></span>Still needed</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-danger" id="clearBtn">Clear All</button>
+      <button class="primary" id="exportBtn">Export ADC.xlsx</button>
+    </div>
+  </div>
+
+  <div class="panel empty" id="emptyState">
+    Upload a pick list PDF above to get started.
+  </div>
+
+  <hr class="section-divider">
+
+  <header style="margin-bottom:28px;">
+    <div>
+      <h1>COO Generator</h1>
+      <p>Packing slip PDF(s) in, Certificate of Origin Word doc out. Only top-level (bold) kit lines are pulled in as Marks and Numbers, each part listed once.</p>
+    </div>
+  </header>
+
+  <p class="eyebrow">UPLOAD PACKING SLIP</p>
+  <div class="panel" id="cooUploadPanel">
+    <div id="cooDropzone">
+      <div class="icon">📄</div>
+      <div class="main">Drop one or more packing slip PDFs here, or click to choose</div>
+      <div class="sub">Pulls the top-level (bold) part lines and the Ship To address. Repeated parts are listed once.</div>
+    </div>
+    <input type="file" id="cooFileInput" accept="application/pdf" multiple>
+    <div class="status-row hidden" id="cooStatusRow">
+      <div class="file-chip" id="cooFileChip"></div>
+    </div>
+    <div class="upload-actions">
+      <button class="btn" id="cooUploadBtn">Upload</button>
+      <button class="btn btn-danger" id="cooClearUploadBtn">Clear</button>
+      <button class="btn btn-submit" id="cooSubmitBtn" disabled>Submit</button>
+    </div>
+  </div>
+
+  <p class="eyebrow" id="cooFieldsEyebrow" style="display:none;">DECLARATION DETAILS</p>
+  <div class="panel" id="cooFieldsPanel" style="display:none;">
+    <div class="coo-field-grid">
+      <div class="coo-field">
+        <label for="cooDate">Shipment Date</label>
+        <input type="text" id="cooDate" placeholder="MM/DD/YYYY">
+      </div>
+      <div class="coo-field">
+        <label for="cooUndersigned">The Undersigned <span class="manual-tag">manual</span></label>
+        <input type="text" id="cooUndersigned" placeholder="Owner or agent name">
+      </div>
+      <div class="coo-field">
+        <label for="cooVessel">Shipped on S/S <span class="manual-tag">manual</span></label>
+        <input type="text" id="cooVessel" placeholder="Carrier, e.g. FedEx">
+      </div>
+      <div class="coo-field">
+        <label>For</label>
+        <input type="text" value="Nick Wong Operations (demo)" disabled>
+      </div>
+    </div>
+    <div class="coo-field" style="margin-top:14px;">
+      <label for="cooAddressLine1">Address Line 1 <span class="char-count" id="cooAddr1Count"></span></label>
+      <input type="text" id="cooAddressLine1" placeholder="Company / institute name">
+    </div>
+    <div class="coo-field" style="margin-top:14px;">
+      <label for="cooAddressLine2">Address Line 2 <span class="char-count" id="cooAddr2Count"></span></label>
+      <input type="text" id="cooAddressLine2" placeholder="Street, city, postal code, country">
+    </div>
+    <div class="coo-field" style="margin-top:14px;max-width:260px;">
+      <label for="cooBoxCount">Total Box Count <span class="manual-tag">manual</span></label>
+      <input type="number" id="cooBoxCount" min="1" step="1" inputmode="numeric" placeholder="e.g. 5">
+    </div>
+  </div>
+
+  <p class="eyebrow" id="cooLineItemsEyebrow" style="display:none;">MARKS AND NUMBERS</p>
+  <div class="panel" id="cooDataPanel" style="display:none;">
+    <div class="toolbar">
+      <span class="count" id="cooRowCount">0 rows</span>
+      <span class="resize-hint">Drag the column dividers to resize · double-click a divider to reset</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="rownum">#</th>
+          <th>Marks and Numbers</th>
+          <th>No. of Pkgs, Boxes or Cases</th>
+          <th>Gross (kg)</th>
+          <th>Net (kg)</th>
+          <th>Description</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="cooRowsBody"></tbody>
+    </table>
+
+    <button class="addrow-btn" id="cooAddRowBtn">+ Add Item</button>
+
+    <div class="legend">
+      <span><span class="swatch auto"></span>Pulled from packing slip</span>
+      <span><span class="swatch manual"></span>Manual entry required</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-danger" id="cooClearBtn">Clear All</button>
+      <button class="primary" id="cooExportBtn">Export COO.docx</button>
+    </div>
+  </div>
+
+  <div class="panel empty" id="cooEmptyState">
+    Upload a packing slip PDF above to get started.
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Theme toggle (light/dark) — session-only, no persistence
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+function setTheme(mode){
+  const isDark = mode === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  themeIcon.textContent = isDark ? '☾' : '☀';
+  themeToggle.classList.toggle('on', isDark);
+}
+themeToggle.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  setTheme(current === 'dark' ? 'light' : 'dark');
+});
+const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+setTheme(prefersDark ? 'dark' : 'light');
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+let rows = []; // {part, qty, lot, mfg, exp}
+let rowId = 0;
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const statusRow = document.getElementById('statusRow');
+const fileChip = document.getElementById('fileChip');
+const uploadBtn = document.getElementById('uploadBtn');
+const clearUploadBtn = document.getElementById('clearUploadBtn');
+const submitBtn = document.getElementById('submitBtn');
+const dataPanel = document.getElementById('dataPanel');
+const lineItemsEyebrow = document.getElementById('lineItemsEyebrow');
+const emptyState = document.getElementById('emptyState');
+const rowsBody = document.getElementById('rowsBody');
+const rowCount = document.getElementById('rowCount');
+const orderNumberInput = document.getElementById('orderNumber');
+const addRowBtn = document.getElementById('addRowBtn');
+const clearBtn = document.getElementById('clearBtn');
+const exportBtn = document.getElementById('exportBtn');
+const toast = document.getElementById('toast');
+
+let pendingFiles = [];
+
+function showToast(msg, isErr){
+  toast.textContent = msg;
+  toast.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(()=>{ toast.className = 'toast'; }, 2600);
+}
+
+dropzone.addEventListener('click', ()=> fileInput.click());
+dropzone.addEventListener('dragover', e=>{ e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', ()=> dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e=>{
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if(e.dataTransfer.files.length) selectFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', e=>{
+  if(e.target.files.length) selectFiles(e.target.files);
+  e.target.value = '';
+});
+uploadBtn.addEventListener('click', ()=> fileInput.click());
+
+function selectFiles(fileList){
+  const files = Array.from(fileList);
+  const pdfs = files.filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+  if(pdfs.length < files.length) showToast('Only PDF files can be used. Other files were skipped.', true);
+  if(!pdfs.length) return;
+  // Adds to what's already selected, so pick lists can be picked one at a time or together
+  pdfs.forEach(f => {
+    if(!pendingFiles.some(p => p.name === f.name && p.size === f.size)) pendingFiles.push(f);
+  });
+  fileChip.innerHTML = pendingFiles.map(f => `📄 <b>${escapeHtml(f.name)}</b>`).join('<br>');
+  statusRow.classList.remove('hidden');
+  submitBtn.disabled = false;
+}
+
+clearUploadBtn.addEventListener('click', () => {
+  pendingFiles = [];
+  fileInput.value = '';
+  statusRow.classList.add('hidden');
+  fileChip.innerHTML = '';
+  submitBtn.disabled = true;
+});
+
+submitBtn.addEventListener('click', () => {
+  if(pendingFiles.length) handleFiles(pendingFiles);
+});
+
+// More than one order loaded: the top Order Number field becomes a read-only summary,
+// and each row's own Order # is what goes into the export.
+function adcOrders(){
+  return [...new Set(rows.map(r => (r.order || '').trim()).filter(Boolean))];
+}
+function updateOrderField(){
+  const orders = adcOrders();
+  const multi = orders.length > 1;
+  orderNumberInput.readOnly = multi;
+  orderNumberInput.title = multi ? 'Several orders loaded. Edit the Order # column instead.' : '';
+  orderNumberInput.style.width = multi ? Math.min(560, 40 + orders.join(', ').length * 8.5) + 'px' : '';
+  if(multi) orderNumberInput.value = orders.join(', ');
+}
+
+// Editing the top field (single order) updates every row
+orderNumberInput.addEventListener('input', () => {
+  if(orderNumberInput.readOnly) return;
+  const v = orderNumberInput.value.trim();
+  rows.forEach(r => { r.order = v; });
+  rowsBody.querySelectorAll('input[data-field="order"]').forEach(inp => inp.value = v);
+});
+
+async function handleFiles(files){
+  const originalLabel = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Parsing…';
+  try{
+    const newRows = [];
+    const failed = [];
+    let parsedSlips = 0;
+    for(const file of files){
+      try{
+        const { orderNumber, lineItems } = await parsePickListPdf(await file.arrayBuffer());
+        parsedSlips++;
+        lineItems.forEach(li => newRows.push({
+          id: rowId++, order: orderNumber || '', part: li.part, qty: li.qty, lot: li.lot, mfg: '', exp: ''
+        }));
+      }catch(err){
+        console.error(err);
+        failed.push(file.name);
+      }
+    }
+
+    rows = newRows;
+    const orders = adcOrders();
+    if(failed.length) showToast(`Could not read: ${failed.join(', ')}`, true);
+    else if(!rows.length) showToast('No line items detected — check the PDF format or add rows manually', true);
+    else showToast(`Parsed ${rows.length} line item${rows.length===1?'':'s'} from ${parsedSlips} pick list${parsedSlips===1?'':'s'}` +
+                   (orders.length > 1 ? ` (${orders.length} orders)` : ''));
+
+    orderNumberInput.readOnly = false;
+    orderNumberInput.value = orders.length === 1 ? orders[0] : '';
+    updateOrderField();
+
+    dataPanel.style.display = 'block';
+    lineItemsEyebrow.style.display = 'block';
+    emptyState.style.display = 'none';
+    renderRows();
+  }catch(err){
+    console.error(err);
+    showToast('Could not read those PDFs: ' + (err && err.message ? err.message : 'unknown error'), true);
+  }finally{
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalLabel;
+  }
+}
+
+async function parsePickListPdf(arrayBuffer){
+  const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+  let orderNumber = '';
+  const lineItems = [];
+
+  for(let p=1; p<=pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+
+    // Group text items into visual lines by y position
+    const items = content.items.map(it => ({
+      str: it.str,
+      x: it.transform[4],
+      y: Math.round(it.transform[5])
+    })).filter(it => it.str.trim() !== '');
+
+    const lineMap = new Map();
+    const tolerance = 3;
+    items.forEach(it => {
+      let key = null;
+      for(const k of lineMap.keys()){
+        if(Math.abs(k - it.y) <= tolerance){ key = k; break; }
+      }
+      if(key === null) key = it.y;
+      if(!lineMap.has(key)) lineMap.set(key, []);
+      lineMap.get(key).push(it);
+    });
+
+    const sortedYs = Array.from(lineMap.keys()).sort((a,b)=> b-a);
+    const lines = sortedYs.map(y =>
+      lineMap.get(y).sort((a,b)=> a.x-b.x).map(it=>it.str).join(' ').replace(/\s+/g,' ').trim()
+    );
+
+    const fullText = lines.join('\n');
+    if(!orderNumber){
+      const m = fullText.match(/Q-\d{5,7}/);
+      if(m) orderNumber = m[0];
+    }
+
+    // Pick-list row pattern: PartNumber Qty StorageCondition(any) Lot#(10 digits) Storage#
+    const rowPattern = /^(\d{5,7})\s+(\d{1,4})\s+.+?\s+(\d{9,12})\s+\S+/;
+    lines.forEach(line => {
+      const m = line.match(rowPattern);
+      if(m){
+        lineItems.push({ part: m[1], qty: m[2], lot: m[3] });
+      }
+    });
+  }
+
+  return { orderNumber, lineItems };
+}
+
+function renderRows(){
+  rowsBody.innerHTML = '';
+  rows.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="rownum">${idx+1}</td>
+      <td><input type="text" data-field="order" value="${escapeHtml(r.order || '')}" placeholder="Q-000000"></td>
+      <td><input type="text" data-field="part" value="${escapeHtml(r.part)}"></td>
+      <td><input type="text" data-field="qty" value="${escapeHtml(r.qty)}"></td>
+      <td><input type="text" data-field="lot" value="${escapeHtml(r.lot)}"></td>
+      <td><a class="lookup-link${r.lot.trim() ? '' : ' disabled'}" href="${lotLookupUrl(r.lot)}" title="Demo: paste lot-release text below">Look up</a></td>
+      <td class="${r.mfg ? 'filled' : 'manual'}"><input type="text" data-field="mfg" value="${escapeHtml(r.mfg)}" placeholder="YYYY-MM-DD"></td>
+      <td class="${r.exp ? 'filled' : 'manual'}"><input type="text" data-field="exp" value="${escapeHtml(r.exp)}" placeholder="YYYY-MM-DD"></td>
+      <td><button class="delbtn" title="Remove row">✕</button></td>
+    `;
+    tr.dataset.rowId = r.id;
+    const link = tr.querySelector('.lookup-link');
+    tr.querySelectorAll('input').forEach(inp => {
+      const field = inp.dataset.field;
+      inp.addEventListener('input', () => {
+        r[field] = inp.value;
+        if(field === 'order') updateOrderField();
+        if(field === 'lot'){
+          link.href = lotLookupUrl(inp.value);
+          link.classList.toggle('disabled', !inp.value.trim());
+        }
+      });
+      if(field === 'mfg' || field === 'exp'){
+        inp.addEventListener('blur', () => {
+          const norm = normalizeDate(inp.value);
+          inp.value = norm;
+          r[field] = norm;
+          inp.parentElement.className = norm ? 'filled' : 'manual';
+          updateDateProgress();
+        });
+      }
+    });
+    tr.querySelector('.delbtn').addEventListener('click', () => {
+      rows = rows.filter(row => row.id !== r.id);
+      renderRows();
+    });
+    rowsBody.appendChild(tr);
+  });
+  rowCount.textContent = `${rows.length} row${rows.length===1?'':'s'}`;
+  updateDateProgress();
+}
+
+function updateDateProgress(){
+  const el = document.getElementById('dateProgress');
+  if(!rows.length){ el.textContent = ''; el.classList.remove('done'); return; }
+  const done = rows.filter(r => r.mfg && r.exp).length;
+  el.textContent = done === rows.length ? 'All dates filled' : `Dates filled: ${done} of ${rows.length} rows`;
+  el.classList.toggle('done', done === rows.length);
+}
+
+/* ---------- lot release lookup (paste-to-fill) ---------- */
+
+function lotLookupUrl(lot){
+  const params = new URLSearchParams({ text: (lot || '').trim(), type: 'page', spaces: 'QC', product: "demo" });
+  return '#'; // demo: no internal lookup
+}
+
+// Converts common date formats to YYYY-MM-DD (ISO format). Leaves anything unrecognised as typed.
+function normalizeDate(s){
+  s = (s || '').trim();
+  if(!s) return '';
+  let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+  if(m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+  if(m) return `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+  const months = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  m = s.match(/^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/);
+  if(m && months[m[1].toLowerCase()]){
+    return `${m[3]}-${String(months[m[1].toLowerCase()]).padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+  }
+  return s;
+}
+
+// Reads the copied text of a lot release page. Only the Kit Information block is used, so the
+// component lot numbers and expiration dates further down the page (Production MBR links,
+// Finished Good Components) can't be picked up by mistake.
+function parseLotRelease(text){
+  const flat = (text || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+  let section = flat;
+  const start = flat.search(/Kit Information/i);
+  if(start >= 0) section = flat.slice(start);
+  const end = section.search(/Production MBR|Finished Good Components|Bulk Information/i);
+  if(end > 0) section = section.slice(0, end);
+
+  const DATE = '(\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}/\\d{1,2}/\\d{4}|[A-Za-z]{3,9}\\.?\\s+\\d{1,2},?\\s+\\d{4})';
+  const lotM  = section.match(/Lot\s*(?:Number|No\.?|#)\s*:?\s*(\d{6,12})/i)
+             || flat.match(/Lot Release\s+\d{5,7}_(\d{6,12})/i);
+  const partM = section.match(/Part\s*Number\s*:?\s*(\d{5,7})/i);
+  const mfgM  = section.match(new RegExp('Manufactur(?:ing|e)\\s*Date\\s*:?\\s*' + DATE, 'i'));
+  const expM  = section.match(new RegExp('Expir(?:ation|y)\\s*Date\\s*:?\\s*' + DATE, 'i'));
+
+  return {
+    lot:  lotM ? lotM[1] : '',
+    part: partM ? partM[1] : '',
+    mfg:  mfgM ? normalizeDate(mfgM[1]) : '',
+    exp:  expM ? normalizeDate(expM[1]) : ''
+  };
+}
+
+function looksLikeLotRelease(text){
+  return text && text.length > 40 && /Manufactur/i.test(text) && /Expir/i.test(text) && /Lot/i.test(text);
+}
+
+function applyLotRelease(text){
+  if(!rows.length){
+    showToast('Upload a pick list first, then paste the lot release page', true);
+    return;
+  }
+  const info = parseLotRelease(text);
+  if(!info.lot){
+    showToast("Couldn't find a lot number in that paste. Copy the whole page with Ctrl+A, Ctrl+C", true);
+    return;
+  }
+  const res = applyLotInfo(info);
+  showToast(res.msg, !res.ok || res.warn);
+}
+
+// Fills the row(s) whose lot matches info.lot. Used by both paste-to-fill and the bookmarklet.
+// Returns { ok, warn, msg } so the bookmarklet can show the result on a lot-release page.
+function applyLotInfo(info){
+  if(!rows.length) return { ok:false, msg:'The tool has no line items yet. Upload a pick list first.' };
+  if(!info.mfg && !info.exp) return { ok:false, msg:`Found lot ${info.lot}, but no Manufacturing or Expiration Date on it` };
+  const matches = rows.filter(r => r.lot.trim() === info.lot);
+  if(!matches.length) return { ok:false, msg:`Lot ${info.lot} isn't in this order` };
+
+  matches.forEach(r => {
+    if(info.mfg) r.mfg = info.mfg;
+    if(info.exp) r.exp = info.exp;
+  });
+  renderRows();
+  matches.forEach(r => {
+    const tr = rowsBody.querySelector(`tr[data-row-id="${r.id}"]`);
+    if(tr){ tr.classList.add('flash'); setTimeout(() => tr.classList.remove('flash'), 1200); }
+  });
+  const pz = document.getElementById('pasteZone');
+  pz.classList.add('flash'); setTimeout(() => pz.classList.remove('flash'), 900);
+
+  if(info.part && matches.some(r => r.part.trim() && r.part.trim() !== info.part)){
+    return { ok:true, warn:true, msg:`Filled lot ${info.lot}, but the page lists part ${info.part}, which doesn't match the row. Please check it.` };
+  }
+  const missing = [!info.mfg && 'Manufacturing Date', !info.exp && 'Expiration Date'].filter(Boolean);
+  const left = rows.filter(r => !(r.mfg && r.exp)).length;
+  let msg = `Filled lot ${info.lot}`;
+  if(missing.length) msg += ` (no ${missing.join(' or ')} found)`;
+  msg += left ? `. ${left} row${left===1?'':'s'} to go` : '. All dates filled';
+  return { ok:true, warn: missing.length > 0, msg };
+}
+
+/* ---------- "Grab lot dates" bookmarklet ----------
+   Runs on a lot release page. It reads the Kit Information dates and sends them to the
+   tool tab that opened it (via Look up). If that link isn't available (for example the page was
+   opened in a separate tab), it copies the dates to the clipboard so they can be pasted instead.
+   This function is converted to a javascript: link, so it must not use anything outside itself. */
+function lotGrab(){
+  var BANNER_ID = 'lot-grab-banner';
+  function banner(msg, ok){
+    var old = document.getElementById(BANNER_ID); if(old) old.remove();
+    var d = document.createElement('div'); d.id = BANNER_ID; d.textContent = msg;
+    d.style.cssText = 'position:fixed;top:16px;right:16px;z-index:2147483647;max-width:380px;padding:12px 16px;border-radius:8px;' +
+      'font:600 14px/1.45 -apple-system,Segoe UI,system-ui,sans-serif;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);background:' + (ok ? '#19805e' : '#b3372c');
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 6000);
+  }
+  function nd(s){
+    s = (s || '').trim(); var m;
+    if((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/))) return m[1] + '-' + ('0'+m[2]).slice(-2) + '-' + ('0'+m[3]).slice(-2);
+    if((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))) return m[3] + '-' + ('0'+m[1]).slice(-2) + '-' + ('0'+m[2]).slice(-2);
+    var mo = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+    if((m = s.match(/^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/)) && mo[m[1].toLowerCase()]) return m[3] + '-' + ('0'+mo[m[1].toLowerCase()]).slice(-2) + '-' + ('0'+m[2]).slice(-2);
+    return s;
+  }
+  var flat = (document.body.innerText || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+  var sec = flat, i = flat.search(/Kit Information/i);
+  if(i >= 0) sec = flat.slice(i);
+  var j = sec.search(/Production MBR|Finished Good Components|Bulk Information/i);
+  if(j > 0) sec = sec.slice(0, j);
+  var D = '(\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}/\\d{1,2}/\\d{4}|[A-Za-z]{3,9}\\.?\\s+\\d{1,2},?\\s+\\d{4})';
+  var lotM = sec.match(/Lot\s*(?:Number|No\.?|#)\s*:?\s*(\d{6,12})/i) || flat.match(/Lot Release\s+\d{5,7}_(\d{6,12})/i);
+  var partM = sec.match(/Part\s*Number\s*:?\s*(\d{5,7})/i);
+  var mfgM = sec.match(new RegExp('Manufactur(?:ing|e)\\s*Date\\s*:?\\s*' + D, 'i'));
+  var expM = sec.match(new RegExp('Expir(?:ation|y)\\s*Date\\s*:?\\s*' + D, 'i'));
+  var info = { type:'lot-release', lot: lotM ? lotM[1] : '', part: partM ? partM[1] : '', mfg: mfgM ? nd(mfgM[1]) : '', exp: expM ? nd(expM[1]) : '' };
+
+  if(!info.lot){ banner("This doesn't look like a lot release page. No Lot Number found.", false); return; }
+  if(!info.mfg && !info.exp){ banner('Found lot ' + info.lot + ', but no dates on this page.', false); return; }
+
+  var acked = false;
+  function onMsg(e){
+    var d = e.data;
+    if(!d || d.type !== 'lot-release-ack') return;
+    acked = true; window.removeEventListener('message', onMsg);
+    banner(d.msg + (d.ok ? '. Closing this tab...' : ''), d.ok);
+    if(d.ok) setTimeout(function(){ window.close(); }, 1200);
+  }
+  window.addEventListener('message', onMsg);
+  try{ if(window.opener) window.opener.postMessage(info, '*'); }catch(err){}
+
+  setTimeout(function(){
+    if(acked) return;
+    window.removeEventListener('message', onMsg);
+    var text = 'Kit Information Lot Number: ' + info.lot + ' Part Number: ' + info.part +
+               ' Manufacturing Date: ' + info.mfg + ' Expiration Date: ' + info.exp;
+    function done(){ banner('Lot ' + info.lot + ' dates copied (Mfg ' + (info.mfg || '?') + ', Exp ' + (info.exp || '?') + '). Switch to the tool and press Cmd+V.', true); }
+    function legacy(){
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(err){ banner('Could not copy. Use Cmd+A, Cmd+C on this page instead.', false); }
+      ta.remove();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, legacy); }
+    else legacy();
+  }, 700);
+}
+
+// Replies only to lot-release messages.
+window.addEventListener('message', e => {
+  const d = e.data;
+  if(!d || d.type !== 'lot-release') return;
+  // demo: accept same-workflow lot-release messages
+  const res = applyLotInfo({ lot: String(d.lot || ''), part: String(d.part || ''), mfg: String(d.mfg || ''), exp: String(d.exp || '') });
+  showToast(res.msg, !res.ok || res.warn);
+  try{ e.source.postMessage({ type:'lot-release-ack', ok: res.ok, msg: res.msg }, e.origin); }catch(err){}
+});
+
+// The bookmark link is built from the function above, so the tool and bookmarklet never drift apart.
+const grabLink = document.getElementById('grabLink');
+grabLink.href = 'javascript:' + encodeURIComponent('(' + lotGrab.toString() + ')();void 0');
+grabLink.addEventListener('click', e => {
+  e.preventDefault();
+  showToast('Drag this button onto your bookmarks bar. Then click it on a lot release page.');
+});
+
+// Look up opens a demo tab in one reused tab that keeps a link back to this page,
+// which is what lets the bookmarklet send the dates straight back.
+rowsBody.addEventListener('click', e => {
+  const link = e.target.closest('.lookup-link');
+  if(!link || link.classList.contains('disabled')) return;
+  if(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  const w = window.open(link.href, 'lotLookup');
+  if(w){ try{ w.focus(); }catch(err){} } else { window.location.href = link.href; }
+});
+
+const pasteBox = document.getElementById('pasteBox');
+pasteBox.addEventListener('paste', e => {
+  e.preventDefault();
+  applyLotRelease((e.clipboardData || window.clipboardData).getData('text'));
+});
+
+// Pasting a lot release page anywhere on the page works too, as long as the line items are showing.
+document.addEventListener('paste', e => {
+  if(e.target === pasteBox || dataPanel.style.display === 'none') return;
+  if(e.target.closest && e.target.closest('#cooFieldsPanel, #cooDataPanel')) return;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if(!looksLikeLotRelease(text)) return;
+  e.preventDefault();
+  applyLotRelease(text);
+});
+
+function escapeHtml(s){
+  return (s ?? '').toString()
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+addRowBtn.addEventListener('click', () => {
+  const orders = adcOrders();
+  rows.push({ id: rowId++, order: orders.length === 1 ? orders[0] : (orderNumberInput.readOnly ? '' : orderNumberInput.value.trim()), part:'', qty:'', lot:'', mfg:'', exp:'' });
+  renderRows();
+});
+
+clearBtn.addEventListener('click', () => {
+  if(confirm('Clear all line items and the order number?')){
+    rows = [];
+    orderNumberInput.readOnly = false;
+    orderNumberInput.style.width = '';
+    orderNumberInput.title = '';
+    orderNumberInput.value = '';
+    renderRows();
+    showToast('Cleared');
+  }
+});
+
+exportBtn.addEventListener('click', () => {
+  if(!rows.length){
+    showToast('Add at least one line item first', true);
+    return;
+  }
+  const missingDates = rows.filter(r => !(r.mfg && r.exp)).length;
+  if(missingDates && !confirm(`${missingDates} row${missingDates===1?' is':'s are'} still missing a date. Export anyway?`)){
+    return;
+  }
+  const single = orderNumberInput.readOnly ? '' : orderNumberInput.value.trim();
+  const orderFor = r => (r.order || '').trim() || single;
+  const orders = [...new Set(rows.map(orderFor).filter(Boolean))];
+  const orderNumber = orders.join('_');
+
+  const headers = ['Order Number','Part Nunber ','Quantity ','Batch# / Lot#','Manufacturing Date','Expiration Date '];
+  const data = [headers];
+  rows.forEach(r => {
+    data.push([orderFor(r), r.part, r.qty, r.lot, r.mfg, r.exp]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{wch:11},{wch:12},{wch:9},{wch:13},{wch:17},{wch:15}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+
+  const filename = orderNumber ? `ADC_${orderNumber}.xlsx` : 'ADC.xlsx';
+  XLSX.writeFile(wb, filename);
+  showToast('Exported ' + filename);
+});
+
+/* ===================== COO GENERATOR ===================== */
+
+const cooDropzone = document.getElementById('cooDropzone');
+const cooFileInput = document.getElementById('cooFileInput');
+const cooStatusRow = document.getElementById('cooStatusRow');
+const cooFileChip = document.getElementById('cooFileChip');
+const cooUploadBtn = document.getElementById('cooUploadBtn');
+const cooClearUploadBtn = document.getElementById('cooClearUploadBtn');
+const cooSubmitBtn = document.getElementById('cooSubmitBtn');
+const cooFieldsEyebrow = document.getElementById('cooFieldsEyebrow');
+const cooFieldsPanel = document.getElementById('cooFieldsPanel');
+const cooLineItemsEyebrow = document.getElementById('cooLineItemsEyebrow');
+const cooDataPanel = document.getElementById('cooDataPanel');
+const cooEmptyState = document.getElementById('cooEmptyState');
+const cooRowsBody = document.getElementById('cooRowsBody');
+const cooRowCount = document.getElementById('cooRowCount');
+const cooDateInput = document.getElementById('cooDate');
+const cooUndersignedInput = document.getElementById('cooUndersigned');
+const cooVesselInput = document.getElementById('cooVessel');
+const cooAddressLine1Input = document.getElementById('cooAddressLine1');
+const cooAddressLine2Input = document.getElementById('cooAddressLine2');
+const cooAddr1Count = document.getElementById('cooAddr1Count');
+const cooAddr2Count = document.getElementById('cooAddr2Count');
+const cooAddRowBtn = document.getElementById('cooAddRowBtn');
+const cooBoxCountInput = document.getElementById('cooBoxCount');
+const cooClearBtn = document.getElementById('cooClearBtn');
+const cooExportBtn = document.getElementById('cooExportBtn');
+
+let cooPendingFiles = [];
+let cooOrderNumber = '';
+let cooRows = [];
+let cooRowId = 0;
+
+function updateAddrCount(input, countEl, warnAt){
+  const len = input.value.length;
+  countEl.textContent = len ? `${len} chars` : '';
+  countEl.classList.toggle('warn', len > warnAt);
+}
+cooAddressLine1Input.addEventListener('input', ()=> updateAddrCount(cooAddressLine1Input, cooAddr1Count, 9999));
+cooAddressLine2Input.addEventListener('input', ()=> updateAddrCount(cooAddressLine2Input, cooAddr2Count, 9999));
+
+cooDropzone.addEventListener('click', ()=> cooFileInput.click());
+cooDropzone.addEventListener('dragover', e=>{ e.preventDefault(); cooDropzone.classList.add('drag'); });
+cooDropzone.addEventListener('dragleave', ()=> cooDropzone.classList.remove('drag'));
+cooDropzone.addEventListener('drop', e=>{
+  e.preventDefault();
+  cooDropzone.classList.remove('drag');
+  if(e.dataTransfer.files.length) cooSelectFiles(e.dataTransfer.files);
+});
+cooFileInput.addEventListener('change', e=>{
+  if(e.target.files.length) cooSelectFiles(e.target.files);
+  e.target.value = '';
+});
+cooUploadBtn.addEventListener('click', ()=> cooFileInput.click());
+
+function cooSelectFiles(fileList){
+  const files = Array.from(fileList);
+  const pdfs = files.filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+  if(pdfs.length < files.length) showToast('Only PDF files can be used. Other files were skipped.', true);
+  if(!pdfs.length) return;
+  // Adds to what's already selected, so slips can be picked one at a time or together
+  pdfs.forEach(f => {
+    if(!cooPendingFiles.some(p => p.name === f.name && p.size === f.size)) cooPendingFiles.push(f);
+  });
+  cooFileChip.innerHTML = cooPendingFiles.map(f => `📄 <b>${escapeHtml(f.name)}</b>`).join('<br>');
+  cooStatusRow.classList.remove('hidden');
+  cooSubmitBtn.disabled = false;
+}
+
+cooClearUploadBtn.addEventListener('click', () => {
+  cooPendingFiles = [];
+  cooFileInput.value = '';
+  cooStatusRow.classList.add('hidden');
+  cooFileChip.innerHTML = '';
+  cooSubmitBtn.disabled = true;
+});
+
+cooSubmitBtn.addEventListener('click', () => {
+  if(cooPendingFiles.length) cooHandleFiles(cooPendingFiles);
+});
+
+function todayFormatted(){
+  const d = new Date();
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${mm}/${dd}/${d.getFullYear()}`;
+}
+
+// Description on the COO stops at the first ";" (the rest of the packing slip text is kit detail)
+function cooShortDescription(desc){
+  return (desc || '').split(';')[0].replace(/\s+/g, ' ').trim();
+}
+
+async function cooHandleFiles(files){
+  const originalLabel = cooSubmitBtn.textContent;
+  cooSubmitBtn.disabled = true;
+  cooSubmitBtn.textContent = 'Parsing…';
+  try{
+    const orderNumbers = [];
+    const seenParts = new Map();   // part number -> row, so each top-level part appears once across all slips
+    let totalFound = 0;
+    let addrLines = null;
+    let addressMismatch = false;
+    const failed = [];
+
+    for(const file of files){
+      let parsed;
+      try{
+        parsed = await parsePackingSlipPdf(await file.arrayBuffer());
+      }catch(err){
+        console.error(err);
+        failed.push(file.name);
+        continue;
+      }
+      const { orderNumber, shipToLines, topLevelItems } = parsed;
+      if(orderNumber && !orderNumbers.includes(orderNumber)) orderNumbers.push(orderNumber);
+
+      const lines = shipToLines.filter(l => !/^phone/i.test(l) && !l.includes('@'));
+      if(lines.length){
+        if(!addrLines) addrLines = lines;
+        else if(lines.join('|').toLowerCase() !== addrLines.join('|').toLowerCase()) addressMismatch = true;
+      }
+
+      topLevelItems.forEach(li => {
+        totalFound++;
+        if(!seenParts.has(li.part)) seenParts.set(li.part, cooShortDescription(li.description));
+      });
+    }
+
+    if(failed.length) showToast(`Could not read: ${failed.join(', ')}`, true);
+    const uniqueCount = seenParts.size;
+    const dupes = totalFound - uniqueCount;
+    if(!uniqueCount){
+      showToast('No top-level (bold) line items detected — check the PDF or add rows manually', true);
+    } else {
+      const slips = files.length - failed.length;
+      let msg = `Parsed ${uniqueCount} top-level part${uniqueCount===1?'':'s'} from ${slips} packing slip${slips===1?'':'s'}`;
+      if(dupes) msg += ` (${dupes} repeat${dupes===1?'':'s'} combined)`;
+      if(!failed.length) showToast(msg);
+    }
+    if(addressMismatch){
+      setTimeout(() => showToast('These packing slips have different Ship To addresses. The first one was used, please check it.', true), 2800);
+    }
+
+    cooOrderNumber = orderNumbers.join('_');
+    cooDateInput.value = todayFormatted();
+    cooAddressLine1Input.value = addrLines ? (addrLines[0] || '') : '';
+    cooAddressLine2Input.value = addrLines ? addrLines.slice(1).map(l => l.replace(/,\s*$/, '')).join(', ') : '';
+    updateAddrCount(cooAddressLine1Input, cooAddr1Count, 9999);
+    updateAddrCount(cooAddressLine2Input, cooAddr2Count, 9999);
+    const boxes = cooBoxCountInput.value.trim();
+    cooRows = Array.from(seenParts, ([part, desc]) => ({
+      id: cooRowId++,
+      part,
+      pkgs: boxes,
+      gross: '',
+      net: '',
+      desc
+    }));
+
+    cooFieldsEyebrow.style.display = 'block';
+    cooFieldsPanel.style.display = 'block';
+    cooLineItemsEyebrow.style.display = 'block';
+    cooDataPanel.style.display = 'block';
+    cooEmptyState.style.display = 'none';
+    cooRenderRows();
+  }catch(err){
+    console.error(err);
+    showToast('Could not read those PDFs: ' + (err && err.message ? err.message : 'unknown error'), true);
+  }finally{
+    cooSubmitBtn.disabled = false;
+    cooSubmitBtn.textContent = originalLabel;
+  }
+}
+
+// Total Box Count fills the "No. of Pkgs" column on every row
+cooBoxCountInput.addEventListener('input', () => {
+  const v = cooBoxCountInput.value.trim();
+  cooRows.forEach(r => { r.pkgs = v; });
+  cooRowsBody.querySelectorAll('input[data-field="pkgs"]').forEach(inp => {
+    inp.value = v;
+    inp.parentElement.className = v ? 'filled' : 'manual';
+  });
+});
+
+// Returns the set of font ids (from the given list) that are bold, using pdf.js font data.
+// Falls back to treating the less common font as bold if font details aren't available.
+async function cooBoldFonts(page, fontIds){
+  const unique = [...new Set(fontIds)];
+  const bold = new Set();
+  let known = 0;
+  try{
+    await page.getOperatorList(); // makes sure the page's fonts are loaded
+    unique.forEach(id => {
+      try{
+        const f = page.commonObjs.get(id);
+        if(f){
+          known++;
+          if(f.bold || f.black || /bold|black|heavy|semibold|demi/i.test(f.name || '')) bold.add(id);
+        }
+      }catch(e){}
+    });
+  }catch(e){}
+  if(known === unique.length) return bold;
+  // Fallback: least common font among part numbers is assumed bold (only used if font data is missing)
+  const counts = {};
+  fontIds.forEach(id => counts[id] = (counts[id]||0) + 1);
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  sorted.slice(1).forEach(([id]) => bold.add(id));
+  return bold;
+}
+
+async function parsePackingSlipPdf(arrayBuffer){
+  const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+  let orderNumber = '';
+  let shipToLines = [];
+  const topLevelItems = [];
+  let tableStarted = false;
+
+  for(let p=1; p<=pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    const items = content.items.map(it => ({
+      str: it.str,
+      x: Math.round(it.transform[4]),
+      y: Math.round(it.transform[5]),
+      font: it.fontName
+    })).filter(it => it.str.trim() !== '');
+
+    if(!orderNumber){
+      const full = items.map(i=>i.str).join(' ');
+      const m = full.match(/Q-\d{5,7}/);
+      if(m) orderNumber = m[0];
+    }
+
+    if(p === 1){
+      const shipToY = items.find(i => i.str === 'SHIP TO')?.y;
+      const dearY = items.find(i => i.str.startsWith('Dear'))?.y;
+      if(shipToY !== undefined && dearY !== undefined){
+        const lineMap = new Map();
+        items.filter(i => i.x < 200 && i.y < shipToY && i.y > dearY).forEach(it=>{
+          let key = null;
+          for(const k of lineMap.keys()){ if(Math.abs(k-it.y)<=3){key=k;break;} }
+          if(key===null) key = it.y;
+          if(!lineMap.has(key)) lineMap.set(key, []);
+          lineMap.get(key).push(it);
+        });
+        const ys = Array.from(lineMap.keys()).sort((a,b)=>b-a);
+        shipToLines = ys.map(y => lineMap.get(y).sort((a,b)=>a.x-b.x).map(i=>i.str).join(' ').trim());
+      }
+    }
+
+    const headerLabels = ['PART','LOT','NUMBER','SHIPPING','STORAGE','CONDITIONS','DESCRIPTION','QUANTITY'];
+    const headerYs = items.filter(i => headerLabels.includes(i.str)).map(i=>i.y);
+    // A page without the column header is either a continuation of the table (page 2+) or a
+    // terms page. Continuation pages are only read once a table has started on an earlier page.
+    if(!headerYs.length && !tableStarted) continue;
+    tableStarted = true;
+    const commentsItem = items.find(i => i.str === 'COMMENTS');
+    const tableTop = headerYs.length ? Math.min(...headerYs) - 3 : Infinity;
+    const tableBottom = commentsItem ? commentsItem.y + 2 : -Infinity;
+
+    const partItems = items.filter(i => i.x < 95 && i.y < tableTop && i.y > tableBottom && /^\d{5,7}$/.test(i.str));
+    if(!partItems.length) continue;
+
+    // Decide bold vs regular from the actual font, not from which style is more common:
+    // some slips have more bold rows than regular ones, and continuation pages can be all bold.
+    const boldFonts = await cooBoldFonts(page, partItems.map(i => i.font));
+
+    const anchors = partItems.map(i => ({part:i.str, y:i.y, font:i.font})).sort((a,b)=>b.y-a.y);
+
+    // Group the description column into text lines, then into blocks. Lines inside one row's
+    // description sit ~9pt apart; separate rows are further apart. Each block belongs to the
+    // part number whose (vertically centred) position falls inside it.
+    const descItems = items.filter(i => i.y < tableTop && i.y > tableBottom && i.x >= 150 && i.x < 373);
+    const lineMapD = new Map();
+    descItems.forEach(it => {
+      let key = null;
+      for(const k of lineMapD.keys()){ if(Math.abs(k - it.y) <= 3){ key = k; break; } }
+      if(key === null) key = it.y;
+      if(!lineMapD.has(key)) lineMapD.set(key, []);
+      lineMapD.get(key).push(it);
+    });
+    const descLines = Array.from(lineMapD.keys()).sort((a,b)=>b-a).map(y => ({
+      y, text: lineMapD.get(y).sort((a,b)=>a.x-b.x).map(i=>i.str).join(' ').replace(/\s+/g,' ').trim()
+    }));
+    const blocks = [];
+    descLines.forEach(line => {
+      const last = blocks[blocks.length-1];
+      if(last && (last.bottom - line.y) <= 10.5){ last.lines.push(line.text); last.bottom = line.y; }
+      else blocks.push({ top: line.y, bottom: line.y, lines: [line.text] });
+    });
+    const joinLines = lines => lines.reduce((acc, l) => !acc ? l : (acc.endsWith('-') ? acc + l : acc + ' ' + l), '');
+
+    anchors.forEach(a => {
+      if(!boldFonts.has(a.font)) return; // regular (non-bold) row — a component inside a kit, skip
+      let block = blocks.find(b => a.y <= b.top + 4 && a.y >= b.bottom - 4);
+      if(!block && blocks.length){
+        block = blocks.reduce((best, b) => Math.abs((b.top+b.bottom)/2 - a.y) < Math.abs((best.top+best.bottom)/2 - a.y) ? b : best);
+      }
+      topLevelItems.push({ part: a.part, description: block ? joinLines(block.lines) : '' });
+    });
+  }
+
+  return { orderNumber, shipToLines, topLevelItems };
+}
+
+function cooRenderRows(){
+  cooRowsBody.innerHTML = '';
+  cooRows.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="rownum">${idx+1}</td>
+      <td><input type="text" data-field="part" value="${escapeHtml(r.part)}"></td>
+      <td class="${r.pkgs ? 'filled' : 'manual'}"><input type="text" data-field="pkgs" value="${escapeHtml(r.pkgs)}" placeholder="—"></td>
+      <td class="${r.gross ? 'filled' : 'manual'}"><input type="text" data-field="gross" value="${escapeHtml(r.gross || '')}" placeholder="—"></td>
+      <td class="${r.net ? 'filled' : 'manual'}"><input type="text" data-field="net" value="${escapeHtml(r.net || '')}" placeholder="—"></td>
+      <td><input type="text" data-field="desc" value="${escapeHtml(r.desc)}"></td>
+      <td><button class="delbtn" title="Remove row">✕</button></td>
+    `;
+    tr.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        r[inp.dataset.field] = inp.value;
+      });
+    });
+    tr.querySelector('.delbtn').addEventListener('click', () => {
+      cooRows = cooRows.filter(row => row.id !== r.id);
+      cooRenderRows();
+    });
+    cooRowsBody.appendChild(tr);
+  });
+  cooRowCount.textContent = `${cooRows.length} row${cooRows.length===1?'':'s'}`;
+}
+
+cooAddRowBtn.addEventListener('click', () => {
+  cooRows.push({ id: cooRowId++, part:'', pkgs: cooBoxCountInput.value.trim(), gross:'', net:'', desc:'' });
+  cooRenderRows();
+});
+
+cooClearBtn.addEventListener('click', () => {
+  if(confirm('Clear all line items and declaration details?')){
+    cooBoxCountInput.value = '';
+    cooRows = [];
+    cooOrderNumber = '';
+    cooDateInput.value = '';
+    cooUndersignedInput.value = '';
+    cooVesselInput.value = '';
+    cooAddressLine1Input.value = '';
+    cooAddressLine2Input.value = '';
+    updateAddrCount(cooAddressLine1Input, cooAddr1Count, 9999);
+    updateAddrCount(cooAddressLine2Input, cooAddr2Count, 9999);
+    cooRenderRows();
+    showToast('Cleared');
+  }
+});
+
+// The master COO template (Dec 2026 version), embedded so the tool can edit the real Word file.
+// Header fields are table cells with placeholder runs; goods are a 5-column table
+// (Marks & Numbers | Pkgs | Gross kg | Net kg | Description) with 20 pre-drawn rows.
+const COO_TEMPLATE_B64 = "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";
+
+const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+
+// Text of a paragraph or cell
+function cooText(el){
+  return [...el.getElementsByTagNameNS(W_NS, 't')].map(t => t.textContent).join('');
+}
+// Runs (<w:r>) directly inside a paragraph
+function cooRuns(p){
+  return [...p.childNodes].filter(n => n.namespaceURI === W_NS && n.localName === 'r');
+}
+function cooSetRunText(run, text){
+  let t = run.getElementsByTagNameNS(W_NS, 't')[0];
+  if(!t){ t = run.ownerDocument.createElementNS(W_NS, 'w:t'); run.appendChild(t); }
+  t.textContent = text;
+  t.setAttribute('xml:space', 'preserve');
+}
+// Keeps the label run(s) of a paragraph and puts `text` in the first run after the label,
+// emptying the remaining placeholder runs (e.g. "MM" "/" "DD" "/" "YYYY").
+function cooFillAfterLabel(p, label, text){
+  const runs = cooRuns(p);
+  let seen = '', i = 0;
+  for(; i < runs.length; i++){
+    seen += cooText(runs[i]);
+    if(seen.includes(label)) break;
+  }
+  const rest = runs.slice(i + 1);
+  if(!rest.length) return false;
+  cooSetRunText(rest[0], text);
+  rest.slice(1).forEach(r => cooSetRunText(r, ''));
+  return true;
+}
+// Replaces everything in a cell's (first) paragraph with one run of text, keeping the paragraph format.
+function cooSetCellText(tc, text, sz){
+  const doc = tc.ownerDocument;
+  const p = tc.getElementsByTagNameNS(W_NS, 'p')[0];
+  [...p.childNodes].forEach(n => { if(!(n.namespaceURI === W_NS && n.localName === 'pPr')) p.removeChild(n); });
+  if(!text) return;
+  const r = doc.createElementNS(W_NS, 'w:r');
+  if(sz){
+    const rPr = doc.createElementNS(W_NS, 'w:rPr');
+    const s1 = doc.createElementNS(W_NS, 'w:sz'); s1.setAttribute('w:val', String(sz));
+    const s2 = doc.createElementNS(W_NS, 'w:szCs'); s2.setAttribute('w:val', String(sz));
+    rPr.appendChild(s1); rPr.appendChild(s2); r.appendChild(rPr);
+  }
+  const t = doc.createElementNS(W_NS, 'w:t');
+  t.setAttribute('xml:space', 'preserve');
+  t.textContent = text;
+  r.appendChild(t); p.appendChild(r);
+}
+
+function cooBuildDocument(xmlString, d){
+  const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('Template could not be read');
+  const paras = [...doc.getElementsByTagNameNS(W_NS, 'p')];
+  const findP = label => paras.find(p => cooText(p).includes(label));
+
+  // Header block
+  const pName = findP('THE UNDERSIGNED');
+  if(pName) cooFillAfterLabel(pName, '(Owner or Agent):', d.undersigned);
+  const pSS = findP('shipped on S/S');
+  if(pSS) cooFillAfterLabel(pSS, 'shipped on S/S', d.vessel ? ' ' + d.vessel : '   ');
+  const pDate = findP('SHIPMENT DATE');
+  if(pDate) cooFillAfterLabel(pDate, 'SHIPMENT DATE:', d.date);
+  // Affidavit signing date uses the same date as the shipment date
+  const pDated = findP('Dated at South San Francisco');
+  if(pDated) cooFillAfterLabel(pDated, 'CA on:', d.date);
+
+  // Consigned to: company on the label line, full address on the line below
+  const pCons = findP('CONSIGNED TO');
+  if(pCons){
+    cooFillAfterLabel(pCons, 'CONSIGNED TO:', d.address1);
+    let next = pCons.nextSibling;
+    while(next && !(next.namespaceURI === W_NS && next.localName === 'p')) next = next.nextSibling;
+    if(next && d.address2){
+      const r = doc.createElementNS(W_NS, 'w:r');
+      const rPr = doc.createElementNS(W_NS, 'w:rPr');
+      const s1 = doc.createElementNS(W_NS, 'w:sz'); s1.setAttribute('w:val', '20');
+      const s2 = doc.createElementNS(W_NS, 'w:szCs'); s2.setAttribute('w:val', '20');
+      rPr.appendChild(s1); rPr.appendChild(s2); r.appendChild(rPr);
+      const t = doc.createElementNS(W_NS, 'w:t'); t.setAttribute('xml:space', 'preserve'); t.textContent = d.address2;
+      r.appendChild(t); next.appendChild(r);
+    }
+  }
+
+  // Goods table: the table whose first row starts with "MARKS"
+  const goods = [...doc.getElementsByTagNameNS(W_NS, 'tbl')].find(t => cooText(t).includes('DESCRIPTION OF GOODS'));
+  if(goods){
+    const trs = [...goods.childNodes].filter(n => n.namespaceURI === W_NS && n.localName === 'tr');
+    const dataRows = trs.slice(2); // row 0 = headings, row 1 = GROSS / NET sub-headings
+    // More items than pre-drawn rows: add rows, keeping the alternating shading
+    while(dataRows.length < d.rows.length){
+      const clone = dataRows[dataRows.length - 2].cloneNode(true);
+      goods.appendChild(clone);
+      dataRows.push(clone);
+    }
+    dataRows.forEach((tr, i) => {
+      const tcs = [...tr.childNodes].filter(n => n.namespaceURI === W_NS && n.localName === 'tc');
+      const r = d.rows[i] || {};
+      const vals = [r.part, r.pkgs, r.gross, r.net, r.desc].map(v => (v || '').trim());
+      tcs.forEach((tc, j) => cooSetCellText(tc, vals[j] || '', j === 4 ? 16 : null));
+    });
+  }
+
+  let out = new XMLSerializer().serializeToString(doc);
+  if(!out.startsWith('<?xml')) out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + out;
+  return out;
+}
+
+cooExportBtn.addEventListener('click', async () => {
+  if(!cooRows.length){
+    showToast('Add at least one line item first', true);
+    return;
+  }
+  try{
+    const zip = await JSZip.loadAsync(COO_TEMPLATE_B64, { base64: true });
+    const xml = await zip.file('word/document.xml').async('string');
+    const out = cooBuildDocument(xml, {
+      date: cooDateInput.value.trim(),
+      undersigned: cooUndersignedInput.value.trim(),
+      vessel: cooVesselInput.value.trim(),
+      address1: cooAddressLine1Input.value.trim(),
+      address2: cooAddressLine2Input.value.trim(),
+      rows: cooRows.map(r => ({ part: r.part, pkgs: r.pkgs, gross: r.gross, net: r.net, desc: cooShortDescription(r.desc) }))
+    });
+    zip.file('word/document.xml', out);
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const filename = cooOrderNumber ? `COO_${cooOrderNumber}.docx` : 'COO.docx';
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Exported ' + filename);
+  }catch(err){
+    console.error(err);
+    showToast('Could not generate the Word doc: ' + (err && err.message ? err.message : 'unknown error'), true);
+  }
+});
+
+/* ---------- Resizable columns (both tables) ----------
+   Dragging a divider moves width between the two neighbouring columns, so the table never
+   gets wider than the panel. Hovering any cell shows its full text as a tooltip. */
+function makeColumnsResizable(table){
+  const ths = [...table.querySelectorAll('thead th')];
+  let cg = table.querySelector('colgroup');
+  if(!cg){
+    cg = document.createElement('colgroup');
+    ths.forEach(() => cg.appendChild(document.createElement('col')));
+    table.insertBefore(cg, table.firstChild);
+  }
+  const cols = [...cg.children];
+  const freeze = () => {
+    if(!table.classList.contains('rtable')){
+      const ws = ths.map(th => th.getBoundingClientRect().width);
+      cols.forEach((c, i) => c.style.width = ws[i] + 'px');
+      table.classList.add('rtable');
+    }
+    return cols.map(c => parseFloat(c.style.width));
+  };
+  ths.slice(0, -1).forEach((th, i) => {
+    const h = document.createElement('span');
+    h.className = 'col-resizer';
+    h.title = 'Drag to resize · double-click to reset';
+    th.appendChild(h);
+    h.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const ws = freeze();
+      const startX = e.clientX, a = ws[i], b = ws[i+1], min = 36;
+      h.setPointerCapture(e.pointerId);
+      h.classList.add('active');
+      document.body.classList.add('col-resizing');
+      const move = ev => {
+        const d = Math.max(min - a, Math.min(b - min, ev.clientX - startX));
+        cols[i].style.width = (a + d) + 'px';
+        cols[i+1].style.width = (b - d) + 'px';
+      };
+      const up = () => {
+        h.removeEventListener('pointermove', move);
+        h.removeEventListener('pointerup', up);
+        h.removeEventListener('pointercancel', up);
+        h.classList.remove('active');
+        document.body.classList.remove('col-resizing');
+      };
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', up);
+      h.addEventListener('pointercancel', up);
+    });
+    h.addEventListener('dblclick', () => {
+      cols.forEach(c => c.style.width = '');
+      table.classList.remove('rtable');
+    });
+  });
+  // Full text on hover for any cell that's cut off
+  table.addEventListener('mouseover', e => {
+    const el = e.target;
+    if(el.tagName === 'INPUT') el.title = el.value;
+  });
+}
+makeColumnsResizable(document.querySelector('#dataPanel table'));
+makeColumnsResizable(document.querySelector('#cooDataPanel table'));
+</script>
+</body>
+</html>
