@@ -1,0 +1,4 @@
+order,part_number,lot,description,shipping,storage,quantity
+Q-123456,100245,LOTDEMO01,Acme Demo Assay Kit; synthetic control set,ambient,RT,2
+Q-123456,100318,LOTDEMO02,Acme Demo Enzyme Reagent; frozen vial set,blue_ice,-20C,4
+Q-123456,100402,LOTDEMO03,Acme Demo Buffer Pack; room-temperature bottles,ambient,RT,1

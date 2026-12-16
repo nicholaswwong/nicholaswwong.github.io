@@ -1,0 +1,8 @@
+From: Priya Nair <priya.nair@example.com>
+Subject: Shipping label request - demo samples to Northwind Labs
+Date needed: 2026-12-18
+Service: Priority overnight (demo)
+Ship to: Alex Rivera, Northwind Labs (fictional), 400 Example Avenue Suite 12, Cambridge MA 02139 USA
+Contents: 100245 x2, 100318 x4, 100402 x1 (fictional demo items)
+Boxes: 2  Weight: 4.2 kg  Dimensions: 40 x 30 x 25 cm
+Notes: Fictional sample for portfolio demonstration. Please send the label PDF when ready.

@@ -1,0 +1,5 @@
+invoice,item,part_number,description,hs_code,quantity,unit_price_usd,line_value_usd
+INV-DEMO-001,1,100245,Acme Demo Assay Kit synthetic control,2934.99,2,125.00,250.0
+INV-DEMO-001,2,100318,Acme Demo Enzyme Reagent vial set,3507.90,4,48.50,194.0
+INV-DEMO-001,3,100402,Acme Demo Buffer Pack bottles,3822.19,1,76.25,76.25
+INV-DEMO-001,4,100517,Acme Demo Sample Tubes pack,3824.99,3,19.99,59.97

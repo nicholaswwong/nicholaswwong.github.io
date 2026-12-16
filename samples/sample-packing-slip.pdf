@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1754 >>
+stream
+BT /F2 15 Tf 40 750 Td (PACKING SLIP - SAMPLE \(FICTIONAL\)) Tj ET
+BT /F1 11 Tf 40 728 Td (Order Q-123456  Ship Date 2026-12-15) Tj ET
+BT /F2 11 Tf 40 700 Td (SHIP TO) Tj ET
+BT /F2 11 Tf 300 700 Td (BILL TO) Tj ET
+BT /F1 11 Tf 40 684 Td (Northwind Labs \(fictional\)) Tj ET
+BT /F1 11 Tf 300 684 Td (Northwind Labs AP) Tj ET
+BT /F1 11 Tf 40 668 Td (Attn: Alex Rivera) Tj ET
+BT /F1 11 Tf 40 652 Td (400 Example Avenue, Suite 12) Tj ET
+BT /F1 11 Tf 40 636 Td (Cambridge, MA 02139, USA) Tj ET
+BT /F1 11 Tf 40 612 Td (Dear Alex Rivera,) Tj ET
+BT /F2 9 Tf 40 588 Td (PART) Tj ET
+BT /F2 9 Tf 95 588 Td (LOT) Tj ET
+BT /F2 9 Tf 140 588 Td (NUMBER) Tj ET
+BT /F2 9 Tf 160 588 Td (DESCRIPTION) Tj ET
+BT /F2 9 Tf 390 588 Td (SHIPPING) Tj ET
+BT /F2 9 Tf 455 588 Td (STORAGE) Tj ET
+BT /F2 9 Tf 520 588 Td (QUANTITY) Tj ET
+BT /F2 10 Tf 40 562 Td (100245) Tj ET
+BT /F1 10 Tf 95 562 Td (LOTDEMO01) Tj ET
+BT /F1 9 Tf 160 562 Td (Acme Demo Assay Kit; synthetic control set) Tj ET
+BT /F1 9 Tf 390 562 Td (ambient) Tj ET
+BT /F1 9 Tf 455 562 Td (RT) Tj ET
+BT /F1 10 Tf 535 562 Td (2) Tj ET
+BT /F2 10 Tf 40 534 Td (100318) Tj ET
+BT /F1 10 Tf 95 534 Td (LOTDEMO02) Tj ET
+BT /F1 9 Tf 160 534 Td (Acme Demo Enzyme Reagent; frozen vial set) Tj ET
+BT /F1 9 Tf 390 534 Td (blue_ice) Tj ET
+BT /F1 9 Tf 455 534 Td (-20C) Tj ET
+BT /F1 10 Tf 535 534 Td (4) Tj ET
+BT /F2 10 Tf 40 506 Td (100402) Tj ET
+BT /F1 10 Tf 95 506 Td (LOTDEMO03) Tj ET
+BT /F1 9 Tf 160 506 Td (Acme Demo Buffer Pack; room-temperature bottles) Tj ET
+BT /F1 9 Tf 390 506 Td (ambient) Tj ET
+BT /F1 9 Tf 455 506 Td (RT) Tj ET
+BT /F1 10 Tf 535 506 Td (1) Tj ET
+BT /F2 10 Tf 40 468 Td (COMMENTS) Tj ET
+BT /F1 9 Tf 40 450 Td (Sample document for portfolio demonstration only. All names, parts and lots are fictional.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002057 00000 n 
+0000002127 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+2202
+%%EOF

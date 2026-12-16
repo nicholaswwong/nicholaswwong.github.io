@@ -1,0 +1,51 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1100 >>
+stream
+BT /F2 15 Tf 40 750 Td (COMMERCIAL INVOICE - SAMPLE \(FICTIONAL\)) Tj ET
+BT /F1 11 Tf 40 728 Td (Invoice INV-DEMO-001  Order Q-123456  Date 2026-12-15) Tj ET
+BT /F1 10 Tf 40 706 Td (Shipper: Nick Wong Operations \(demo\)  Consignee: Northwind Labs, Cambridge MA USA) Tj ET
+BT /F2 10 Tf 40 682 Td (Item  Part        Origin  Qty  Unit   Unit Price) Tj ET
+BT /F1 11 Tf 40 658 Td (1  100245  US  2  EA  125.00) Tj ET
+BT /F1 10 Tf 40 642 Td (Acme Demo Assay Kit synthetic control) Tj ET
+BT /F1 10 Tf 40 626 Td (HS #: 2934.99) Tj ET
+BT /F1 11 Tf 40 600 Td (2  100318  US  4  EA  48.50) Tj ET
+BT /F1 10 Tf 40 584 Td (Acme Demo Enzyme Reagent vial set) Tj ET
+BT /F1 10 Tf 40 568 Td (HS #: 3507.90) Tj ET
+BT /F1 11 Tf 40 542 Td (3  100402  US  1  EA  76.25) Tj ET
+BT /F1 10 Tf 40 526 Td (Acme Demo Buffer Pack bottles) Tj ET
+BT /F1 10 Tf 40 510 Td (HS #: 3822.19) Tj ET
+BT /F1 11 Tf 40 484 Td (4  100517  US  3  EA  19.99) Tj ET
+BT /F1 10 Tf 40 468 Td (Acme Demo Sample Tubes pack) Tj ET
+BT /F1 10 Tf 40 452 Td (HS #: 3824.99) Tj ET
+BT /F2 11 Tf 40 426 Td (Total USD 598.22  Currency USD  Incoterms DAP) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001403 00000 n 
+0000001473 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+1548
+%%EOF

@@ -1,0 +1,15 @@
+LOT RELEASE (FICTIONAL SAMPLE - paste into ADC & COO)
+Part Number: 100245
+Lot Number: 1000000001
+Manufacturing Date: 2026-11-01
+Expiration Date: 2027-11-01
+
+Part Number: 100318
+Lot Number: 1000000002
+Manufacturing Date: 2026-11-05
+Expiration Date: 2027-05-05
+
+Part Number: 100402
+Lot Number: 1000000003
+Manufacturing Date: 2026-11-10
+Expiration Date: 2028-11-10
