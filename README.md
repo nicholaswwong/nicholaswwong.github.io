@@ -2,7 +2,7 @@
 
 Sanitized portfolio version of my order-fulfillment tools: exact UI/function, fictional examples, no employer branding or internal systems.
 
-Tools: Packing Slips, ADC & COO, HTS Calculator, Scan & Print, Internal Pick Up, Label Requests.
+Tools: Packing Slips, ADC & COO, HTS Calculator, Scan & Print, Internal Pick Up, Exceptions, Label Requests.
 
 ## Try it with sample documents
 
