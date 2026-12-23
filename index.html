@@ -751,7 +751,7 @@
   }
 
   window.addEventListener("hashchange", () => show(location.hash.slice(1)));
-  show(location.hash.slice(1));
+  /* Landing defaults to home (/#); a tool opens only when its hash is in the URL. */ const initialRoute = location.hash.slice(1); if (!TOOLS.some(t => t.id === initialRoute)) history.replaceState(null, "", "#"); show(location.hash.slice(1));
   // Load Label Requests quietly in the background so the inbox count is ready.
   if (inboxTool) setTimeout(() => ensureFrame(inboxTool), 1500);
 </script>
